@@ -1,0 +1,46 @@
+# config/production.yaml
+environment: production
+debug: false
+
+# Database
+database:
+  url: postgresql://${DB_USER}:${DB_PASS}@${DB_HOST}:${DB_PORT}/rag_prod
+  pool_size: 20
+  max_overflow: 40
+
+# Vector Store
+vector_store:
+  type: qdrant
+  host: ${QDRANT_HOST}
+  port: ${QDRANT_PORT}
+  grpc_port: 6334
+
+# Logging
+logging:
+  level: WARNING
+  format: json
+  handlers:
+    - file
+    - cloudwatch
+
+# LLM
+llm:
+  default_model: llama3
+  temperature: 0.7
+  top_k: 5
+  cache_enabled: true
+  cache_ttl: 3600
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_port: 8001
+  sentry_dsn: ${SENTRY_DSN}
+
+# Security
+security:
+  cors_origins:
+    - "https://app.rag-assistant.com"
+    - "https://api.rag-assistant.com"
+  rate_limit: 60
+  jwt_expiration_hours: 24

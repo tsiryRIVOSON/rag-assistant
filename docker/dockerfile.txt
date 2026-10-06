@@ -1,0 +1,30 @@
+# docker/Dockerfile
+FROM python:3.10-slim
+
+# Installation des dépendances système
+RUN apt-get update && apt-get install -y \
+    wget \
+    curl \
+    git \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Installation de Ollama
+RUN curl -fsSL https://ollama.ai/install.sh | sh
+
+# Installation de l'application
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+# Exposition des ports
+EXPOSE 8501 11434
+
+# Script de démarrage
+COPY docker/entrypoint.sh /
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

@@ -1,0 +1,32 @@
+
+---
+
+## 🚀 Scripts de Déploiement
+
+### **setup_ollama.sh** (Linux/Mac)
+
+```bash
+#!/bin/bash
+# scripts/setup_ollama.sh
+
+echo "🚀 Installation de RAG Assistant..."
+
+# Installation Ollama
+curl -fsSL https://ollama.ai/install.sh | sh
+
+# Téléchargement des modèles
+ollama pull llama3
+ollama pull mistral
+ollama pull qwen
+
+# Création environnement virtuel
+python3 -m venv venv
+source venv/bin/activate
+
+# Installation dépendances
+pip install -r requirements.txt
+
+# Lancement
+streamlit run src/ui/app.py
+
+echo "✅ Installation terminée!"

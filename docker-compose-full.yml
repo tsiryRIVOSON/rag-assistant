@@ -1,0 +1,38 @@
+# docker-compose-full.yml
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    command: serve
+    
+  model-loader:
+    image: ollama/ollama:latest
+    depends_on:
+      - ollama
+    command: ["ollama", "pull", "llama3"]
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: on-failure:0
+    
+  rag-assistant:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8501:8501"
+    depends_on:
+      - ollama
+      - model-loader
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ollama_data:

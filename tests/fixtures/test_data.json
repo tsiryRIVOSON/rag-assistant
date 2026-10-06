@@ -1,0 +1,36 @@
+{
+  "test_queries": [
+    {
+      "query": "Quelle est la procédure d'approbation des contrats?",
+      "expected_context": ["Le processus d'approbation est géré par le département juridique"],
+      "expected_answer_contains": ["juridique", "approbation"]
+    },
+    {
+      "query": "Qui sont les responsables RH?",
+      "expected_context": ["Le département RH est dirigé par Marie Dupont"],
+      "expected_answer_contains": ["Marie Dupont", "RH"]
+    },
+    {
+      "query": "Comment configurer la sécurité IT?",
+      "expected_context": ["La sécurité IT est assurée par des mots de passe complexes"],
+      "expected_answer_contains": ["mot de passe", "authentification"]
+    }
+  ],
+  
+  "test_documents": [
+    {
+      "name": "sample_doc.pdf",
+      "content": "Le processus d'approbation des contrats suit une procédure stricte. D'abord, le service juridique examine les clauses contractuelles. Ensuite, le manager responsable donne son approbation finale. Enfin, le document est signé et archivé."
+    },
+    {
+      "name": "security_policy.md",
+      "content": "Politique de sécurité: Tous les employés doivent utiliser des mots de passe complexes changés tous les 90 jours. L'authentification à deux facteurs est obligatoire pour l'accès aux systèmes sensibles."
+    }
+  ],
+  
+  "evaluation_metrics": {
+    "faithfulness_threshold": 0.85,
+    "relevance_threshold": 0.80,
+    "hallucination_threshold": 0.10
+  }
+}

@@ -1,0 +1,37 @@
+# config/development.yaml
+environment: development
+debug: true
+
+# Database
+database:
+  url: sqlite:///data/rag_dev.db
+  pool_size: 5
+
+# Vector Store
+vector_store:
+  type: chroma
+  path: data/vector_store/dev
+
+# Logging
+logging:
+  level: DEBUG
+  format: detailed
+
+# LLM
+llm:
+  default_model: llama3
+  temperature: 0.7
+  top_k: 5
+  cache_enabled: false
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_port: 8001
+
+# Security
+security:
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8501"
+  rate_limit: 100

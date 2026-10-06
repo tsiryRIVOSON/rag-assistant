@@ -1,0 +1,52 @@
+# requirements.txt - Version compatible Windows
+streamlit>=1.30.0
+ollama>=0.1.0
+
+# LangChain
+langchain==0.1.0
+langchain-community==0.0.10
+langchain-text-splitters>=0.0.1
+
+# ChromaDB
+chromadb>=0.5.0
+
+# Sentence Transformers
+sentence-transformers>=2.2.0
+transformers>=4.36.0
+torch>=2.1.0
+
+# NumPy - Version compatible Windows
+numpy==2.0.0  # Si ça compile pas, essayer numpy==1.26.4
+
+# Data Science
+pandas>=2.0.0
+plotly>=5.18.0
+
+# NLP
+nltk>=3.8.0
+
+# API
+fastapi>=0.104.0
+uvicorn>=0.24.0
+python-multipart>=0.0.6
+httpx>=0.25.0
+
+# Utilitaires
+python-dotenv>=1.0.0
+pyyaml>=6.0
+psutil>=5.9.0
+redis>=5.0.0
+bcrypt>=4.0.0
+PyJWT>=2.8.0
+
+# Monitoring
+prometheus-client>=0.19.0
+
+# Accélération
+accelerate>=0.25.0
+
+# Ajouter pour FAISS (optionnel)
+faiss-cpu>=1.7.4
+
+# Ou pgvector (si PostgreSQL)
+# psycopg2-binary>=2.9.9

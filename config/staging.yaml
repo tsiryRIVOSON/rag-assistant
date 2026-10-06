@@ -1,0 +1,37 @@
+# config/staging.yaml
+environment: staging
+debug: false
+
+# Database
+database:
+  url: postgresql://user:pass@localhost:5432/rag_staging
+  pool_size: 10
+
+# Vector Store
+vector_store:
+  type: qdrant
+  host: localhost
+  port: 6333
+
+# Logging
+logging:
+  level: INFO
+  format: json
+
+# LLM
+llm:
+  default_model: llama3
+  temperature: 0.7
+  top_k: 5
+  cache_enabled: true
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_port: 8001
+
+# Security
+security:
+  cors_origins:
+    - "https://staging.rag-assistant.com"
+  rate_limit: 200
