@@ -26,12 +26,14 @@ class Config:
     VECTOR_STORE_PATH = DATA_DIR / "vector_store"
     
     # Configuration Embeddings
-    EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-ai/nomic-embed-text-v1.5")
-    EMBEDDING_DIMENSION = 768
-    
+    # ✅ On aligne le nom du modèle et la dimension
+    EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+    EMBEDDING_DIMENSION = 384  # ✅ Changé de 768 à 384 pour correspondre à all-MiniLM-L6-v2
+
     # Configuration RAG
-    CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 1000))
-    CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 200))
+    # ✅ On aligne avec ce qu'on utilise réellement dans le code (512 au lieu de 1000)
+    CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 512)) 
+    CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 50))
     TOP_K_RESULTS = int(os.getenv("TOP_K_RESULTS", 5))
     HYBRID_WEIGHT_DENSE = float(os.getenv("HYBRID_WEIGHT_DENSE", 0.7))
     

@@ -21,30 +21,31 @@ class EmbeddingGenerator:
         os.makedirs(self.cache_dir, exist_ok=True)
         logger.info(f"📂 Cache embeddings: {self.cache_dir}")
         
+        # src/core/embeddings.py (Version finale stricte et 100% locale)
+
         try:
-            # ⚠️ IMPORTANT : Importer SentenceTransformer à l'intérieur de try
             from sentence_transformers import SentenceTransformer
             
-            # Charger le modèle en mode hors ligne (utilise uniquement le cache)
+            # On force le mode local strict (pas de connexion HF)
             self.model = SentenceTransformer(
                 model_name,
                 cache_folder=self.cache_dir,
-                local_files_only=True  # IMPORTANT : n'utilise que le cache
+                local_files_only=True 
             )
-            logger.info(f"✅ Modèle embeddings chargé: {model_name}")
+            logger.info(f"✅ Modèle embeddings chargé depuis le cache local: {model_name}")
             
         except ImportError:
             logger.error("❌ sentence-transformers non installé")
             raise
         except Exception as e:
             logger.error(f"❌ Erreur chargement modèle: {e}")
-            # Fallback : si le modèle n'est pas en cache, essayer sans vérification
-            try:
-                from sentence_transformers import SentenceTransformer
-                self.model = SentenceTransformer("paraphrase-MiniLM-L3-v2")
-                logger.info("✅ Modèle chargé (fallback)")
-            except:
-                raise
+            # On ne tente plus de télécharger en douce. On arrête tout.
+            raise RuntimeError(
+                f"Modèle {model_name} introuvable dans le cache. "
+                "Veuillez vous connecter à internet une première fois "
+                "pour télécharger le modèle, ou copier le modèle manuellement "
+                "dans le dossier ./data/embeddings_cache."
+            ) from e
     
     def _get_cache_key(self, text: str) -> str:
         """Génère une clé de cache pour un texte"""

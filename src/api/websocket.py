@@ -84,7 +84,7 @@ async def handle_websocket(websocket: WebSocket, rag_service):
                 # Traiter la requête RAG
                 result = await rag_service.process_query(
                     query=data["query"],
-                    model=data.get("model", "llama3")
+                    model=data.get("model", "phi3")
                 )
                 
                 # Envoyer la réponse

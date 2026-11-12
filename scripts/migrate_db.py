@@ -11,6 +11,7 @@ from src.retrieval.vector_store import VectorStore
 from src.core.document_processor import DocumentProcessor
 import logging
 from pathlib import Path
+from datetime import datetime 
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

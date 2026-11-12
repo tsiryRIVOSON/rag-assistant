@@ -25,7 +25,8 @@ app.add_middleware(
 # Modèles Pydantic
 class QueryRequest(BaseModel):
     query: str
-    model: Optional[str] = "llama3"
+    # ✅ Changé de "llama3" à "phi3" pour être cohérent avec l'UI
+    model: Optional[str] = "phi3" 
     temperature: Optional[float] = 0.7
     top_k: Optional[int] = 5
 

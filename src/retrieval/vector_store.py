@@ -39,42 +39,39 @@ class VectorStore:
     
     # Dans src/retrieval/vector_store.py - méthode add() modifiée
     def add(self, embeddings: np.ndarray, texts: List[str], metadata: List[Dict] = None):
-        """Ajoute des documents avec vérification des doublons"""
+        """Ajoute des documents avec vérification des doublons stricts"""
         if metadata is None:
             metadata = [{} for _ in texts]
+
+        # On récupère le nom du fichier depuis les métadonnées du premier chunk
+        doc_name = metadata[0].get('name', 'Inconnu')
         
-        # Vérifier si le document existe déjà (basé sur le nom du fichier) càd empêcher les doublons à l'indexation
-        existing_docs = self.list_documents()
-        existing_names = [doc['name'] for doc in existing_docs]
-        
-        ids = []
-        new_texts = []
-        new_metadata = []
-        new_embeddings = []
-        
-        for i, (embedding, text, meta) in enumerate(zip(embeddings, texts, metadata)):
-            # Si le document existe déjà, on l'ignore
-            if meta.get('name') in existing_names:
-                print(f"⚠️ Document '{meta.get('name')}' déjà indexé, ignoré")
-                continue
+        # Vérification directe dans ChromaDB
+        existing = self.collection.get(where={"name": doc_name})
+        if existing and existing['ids']:
+            print(f"⚠️ Document '{doc_name}' déjà indexé, ignoré")
+            return False
             
-            ids.append(str(uuid.uuid4()))
-            new_texts.append(text)
-            new_metadata.append(meta)
-            new_embeddings.append(embedding)
-        
-        if not ids:
-            print("⚠️ Aucun nouveau document à ajouter")
-            return
-        
+        ids = [str(uuid.uuid4()) for _ in range(len(texts))]
         self.collection.add(
-            embeddings=np.array(new_embeddings).tolist(),
-            documents=new_texts,
-            metadatas=new_metadata,
+            embeddings=embeddings.tolist(),
+            documents=texts,
+            metadatas=metadata,
             ids=ids
         )
-        
-        print(f"✅ {len(ids)} nouveaux documents ajoutés")
+        print(f"✅ {len(ids)} chunks ajoutés pour {doc_name}")
+        return True
+
+    def delete_document(self, doc_name: str) -> bool:
+        """Supprime tous les chunks d'un document par son nom"""
+        try:
+            results = self.collection.get(where={"name": doc_name})
+            if results and results['ids']:
+                self.collection.delete(ids=results['ids'])
+                return True
+        except Exception as e:
+            print(f"❌ Erreur suppression: {e}")
+        return False
     
     def search(self, query_embedding: np.ndarray, k: int = 5) -> List[Dict]:
         """Recherche par similarité"""

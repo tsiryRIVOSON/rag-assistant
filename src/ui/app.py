@@ -291,79 +291,63 @@ class RAGAssistant:
         st.plotly_chart(fig, use_container_width=True)
     
     def render_documents(self):
-        """Gestion des documents"""
-        st.markdown("""
-        <div class="window-header">
-            <h1>📄 Gestion des Documents</h1>
-            <p>Importez et indexez vos documents d'entreprise</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown('<div class="window-header"><h1>📄 Gestion des Documents</h1><p>Importez et gérez vos documents</p></div>', unsafe_allow_html=True)
         
         col1, col2 = st.columns([1, 1])
         
         with col1:
             st.markdown("### 📤 Importer")
-            uploaded_files = st.file_uploader(
-                "Déposez vos PDFs ici",
-                type=['pdf'],
-                accept_multiple_files=True
-            )
+            uploaded_files = st.file_uploader("Déposez vos PDFs ici", type=['pdf'], accept_multiple_files=True)
             
             if uploaded_files:
-                # Vérifier la taille des fichiers
-                for file in uploaded_files:
-                    if file.size > 10 * 1024 * 1024:  # 10 MB
-                        st.error(f"⚠️ {file.name} est trop volumineux (max 10 MB)")
-                        continue
-                
                 if st.button("🚀 Indexer les documents", type="primary"):
                     with st.spinner("Traitement en cours..."):
                         for file in uploaded_files:
                             try:
-                                # 1. Extraction
                                 text = self.doc_processor.extract_text(file)
-                                
-                                # 2. Chunking avec limite
-                                chunks = self.chunker.chunk_text(
-                                    text, 
-                                    method="semantic",
-                                    max_chunks=500
-                                )
-                                
-                                # 3. Extraire le texte des chunks
+                                chunks = self.chunker.chunk_text(text, method="semantic", max_chunks=500)
                                 texts = [chunk["text"] for chunk in chunks]
-                                
-                                # 4. Embeddings
                                 embeddings = self.embedder.generate(texts)
-                                
-                                # 5. Métadonnées
                                 metadata = [{"name": file.name, "source": file.name} for _ in texts]
                                 
-                                # 6. Stockage
-                                self.vector_store.add(embeddings, texts, metadata)
+                                # Le VectorStore gère maintenant les doublons
+                                success = self.vector_store.add(embeddings, texts, metadata)
                                 
-                                st.success(f"✅ {file.name} indexé ({len(chunks)} chunks)")
+                                if success:
+                                    st.success(f"✅ {file.name} indexé ({len(chunks)} chunks)")
+                                else:
+                                    st.warning(f"⚠️ {file.name} existe déjà.")
                                 
-                            except MemoryError:
-                                st.error(f"❌ Mémoire insuffisante pour traiter {file.name}")
-                                continue
+                                # Libération mémoire
+                                del text, chunks, texts, embeddings, metadata
+                                gc.collect()
+                                
                             except Exception as e:
-                                st.error(f"❌ Erreur lors du traitement de {file.name}: {e}")
-                                continue
-                        
-                        # Libérer la mémoire
-                        gc.collect()
-                        st.success(f"✅ {len(uploaded_files)} documents indexés!")
+                                st.error(f"❌ Erreur avec {file.name}: {e}")
+                        st.rerun() # Rafraîchit l'affichage
         
         with col2:
             st.markdown("### 📚 Documents Indexés")
             docs = self.vector_store.list_documents()
-            if docs:
-                for doc in docs:
-                    st.markdown(f"📄 **{doc['name']}**")
-                    st.progress(doc.get('progress', 1.0))
+            
+            # Grouper par nom de fichier pour éviter d'afficher 50 fois le même nom
+            unique_docs = list(set([doc['name'] for doc in docs]))
+            
+            if unique_docs:
+                for doc_name in unique_docs:
+                    col_doc, col_btn = st.columns([4, 1])
+                    with col_doc:
+                        st.markdown(f"📄 **{doc_name}**")
+                    with col_btn:
+                        # Bouton de suppression
+                        if st.button("🗑️", key=f"del_{doc_name}"):
+                            if self.vector_store.delete_document(doc_name):
+                                st.success("Supprimé !")
+                                st.rerun()
+                            else:
+                                st.error("Erreur")
             else:
-                st.info("Aucun document indexé pour le moment.")
+                st.info("Aucun document indexé.")
     
     def render_chat(self, temperature: float = 0.7):
         """Interface de chat"""
@@ -485,8 +469,16 @@ class RAGAssistant:
             st.metric("Latence Moyenne", "1.2s", "-0.3s")
             st.metric("Score Ragas", "8.7/10", "+0.4")
 
+# ✅ LE CACHE : Charge l'assistant une seule fois et le garde en mémoire
+@st.cache_resource(show_spinner=False)
+def get_rag_assistant():
+    """Charge l'assistant une seule fois et le garde en mémoire"""
+    return RAGAssistant()
+
 def main():
-    app = RAGAssistant()
+    # ✅ On utilise la version en cache au lieu de RAGAssistant()
+    app = get_rag_assistant() # ✅ Utilisation du cache
+    
     menu, model, temperature = app.render_sidebar()
     
     if menu == "📊 Dashboard":
@@ -494,7 +486,7 @@ def main():
     elif menu == "📄 Documents":
         app.render_documents()
     elif menu == "💬 Chat":
-        app.render_chat(temperature)  # ✅ Passer la température
+        app.render_chat(temperature)
     elif menu == "📈 Évaluation":
         app.render_evaluation()
 
