@@ -1,6 +1,7 @@
-# src/api/middlewares.py
+﻿# src/api/middlewares.py
 from fastapi import Request
 from fastapi.middleware.base import BaseHTTPMiddleware
+from fastapi.responses import JSONResponse
 import time
 import logging
 from typing import Callable

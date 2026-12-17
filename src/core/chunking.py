@@ -1,4 +1,4 @@
-# src/core/chunking.py
+﻿# src/core/chunking.py
 import re
 from typing import List, Dict
 
@@ -6,7 +6,7 @@ from typing import List, Dict
 class IntelligentChunker:
     """Découpage intelligent avec gestion de la mémoire"""
     
-    def __init__(self, max_chunk_size: int = 512, chunk_overlap: int = 50):
+    def __init__(self, max_chunk_size: int = 512, chunk_overlap: int = 51):
         self.max_chunk_size = max_chunk_size
         self.chunk_overlap = chunk_overlap
         self.semantic_boundaries = [

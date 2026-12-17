@@ -1,4 +1,4 @@
-# src/retrieval/vector_store.py - Remplacé par FAISS (stable)
+﻿# src/retrieval/vector_store.py - Remplacé par FAISS (stable)
 import os
 import pickle
 import numpy as np
@@ -171,7 +171,7 @@ class VectorStore:
         self.index = faiss.IndexFlatIP(self.dimension)
         if new_texts:
             # Recalculer les embeddings depuis les textes
-            from core.embeddings import EmbeddingGenerator
+            from src.core.embeddings import EmbeddingGenerator
             emb = EmbeddingGenerator()
             vecs = np.array(emb.generate(new_texts, show_progress=False), dtype='float32')
             faiss.normalize_L2(vecs)

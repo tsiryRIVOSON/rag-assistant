@@ -1,4 +1,4 @@
-# src/services/document_service.py
+﻿# src/services/document_service.py
 import asyncio
 from pathlib import Path
 from typing import List, Dict
@@ -48,6 +48,7 @@ class DocumentService:
             for i, chunk in enumerate(chunks):
                 metadata.append({
                     "doc_id": doc_id,
+                    "name": filepath.name,
                     "filename": filepath.name,
                     "page": chunk.get("metadata", {}).get("start", 0) // 1000 + 1,  # Estimation
                     "chunk_index": i,
@@ -79,3 +80,30 @@ class DocumentService:
         """Recherche par similarité"""
         query_embedding = await asyncio.to_thread(self.embedder.generate_single, query)
         return await asyncio.to_thread(self.vector_store.search, query_embedding, top_k)
+
+    async def list_documents(self) -> List[Dict]:
+        docs = self.vector_store.list_documents()
+        return [
+            {
+                "id": d["id"],
+                "name": d["name"],
+                "status": "indexed",
+                "chunks_count": d.get("chunks", 1),
+            }
+            for d in docs
+        ]
+
+    async def get_document(self, document_id: str) -> Dict:
+        for d in await self.list_documents():
+            if d["id"] == document_id:
+                return d
+        from ..exceptions.custom_exceptions import DocumentProcessingError
+        raise DocumentProcessingError("Document introuvable", document_name=document_id)
+
+    async def delete_document(self, document_id: str) -> bool:
+        docs = self.vector_store.list_documents()
+        for d in docs:
+            if d["id"] == document_id:
+                return self.vector_store.delete_document(d["name"])
+        return False
+

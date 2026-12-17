@@ -1,4 +1,4 @@
-# src/llm/ollama_client.py
+﻿# src/llm/ollama_client.py
 import subprocess
 import platform
 from pathlib import Path
@@ -76,7 +76,7 @@ class OllamaClient:
         
         response = self.client.generate(
             model=self.model_name,
-            prompt=prompt,
+            prompt=formatted_prompt,
             keep_alive="30m", # ← garde le modèle 30 min en RAM
             options={
                 "temperature": temperature,

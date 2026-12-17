@@ -1,4 +1,4 @@
-# src/config/settings.py
+﻿# src/config/settings.py
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -19,10 +19,10 @@ class Config:
     # Configuration LLM
     OLLAMA_HOST = os.getenv("OLLAMA_HOST", "localhost")
     OLLAMA_PORT = os.getenv("OLLAMA_PORT", "11434")
-    DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "llama3")
+    DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "phi3")
     
     # Configuration Vector Store
-    VECTOR_STORE_TYPE = os.getenv("VECTOR_STORE_TYPE", "chroma")
+    VECTOR_STORE_TYPE = os.getenv("VECTOR_STORE_TYPE", "faiss")
     VECTOR_STORE_PATH = DATA_DIR / "vector_store"
     
     # Configuration Embeddings
@@ -33,7 +33,7 @@ class Config:
     # Configuration RAG
     # ✅ On aligne avec ce qu'on utilise réellement dans le code (512 au lieu de 1000)
     CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 512)) 
-    CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 50))
+    CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 51))
     TOP_K_RESULTS = int(os.getenv("TOP_K_RESULTS", 5))
     HYBRID_WEIGHT_DENSE = float(os.getenv("HYBRID_WEIGHT_DENSE", 0.7))
     

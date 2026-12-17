@@ -103,3 +103,26 @@ class RagasEvaluator:
             "context_precision": 0.5,
             "hallucination": 1.0 - faith,
         }
+
+    def batch_evaluate(self, qa_pairs: list) -> dict:
+        """Évalue un lot de paires (question, answer, context)."""
+        import numpy as np
+        faiths, relevs, hallus = [], [], []
+        for qa in qa_pairs:
+            r = self.evaluate(
+                qa.get("question", ""),
+                qa.get("answer", ""),
+                qa.get("context", [])
+            )
+            faiths.append(r["faithfulness"])
+            relevs.append(r["relevance"])
+            hallus.append(r["hallucination"])
+        return {
+            "mean_faithfulness": float(np.mean(faiths)) if faiths else 0.0,
+            "mean_relevancy": float(np.mean(relevs)) if relevs else 0.0,
+            "hallucination_rate": float(np.mean(hallus)) if hallus else 0.0,
+            "std_faithfulness": float(np.std(faiths)) if faiths else 0.0,
+            "faithfulness_scores": faiths,
+            "relevancy_scores": relevs,
+        }
+
