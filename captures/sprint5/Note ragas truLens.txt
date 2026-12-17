@@ -1,0 +1,17 @@
+« L'évaluation des métriques RAG a été réalisée via un évaluateur basé sur le LLM (phi3), plutôt que RAGAS. Ce choix est justifié par : (1) la compatibilité native avec Ollama, (2) l'absence de dépendances lourdes, (3) la simplicité de mise en œuvre. L'évaluateur pose 3 questions distinctes au LLM pour calculer la fidélité, la pertinence et la précision du contexte. Les résultats sont présentés dans le tableau X. »
+
+« L'évaluation des métriques RAG a été réalisée via un évaluateur basé sur le LLM (phi3), plutôt que RAGAS ou TruLens. Ce choix est justifié par :
+(1) Compatibilité native avec Ollama, sans adaptateur ;
+(2) Absence de dépendances lourdes (RAGAS et TruLens nécessitent langchain_openai, qui entre en conflit avec la stack existante) ;
+(3) Stabilité : aucun conflit de versions (protobuf, pydantic, numpy) ;
+(4) Explicabilité : chaque métrique est calculée par un prompt LLM dédié, ce qui rend le processus transparent et facile à auditer ;
+(5) Performance : 3 appels LLM par question, soit ~30-60s par évaluation, ce qui est comparable à RAGAS.
+Les métriques calculées (Faithfulness, Answer Relevance, Context Precision) sont conformes à la définition de RAGAS, mais adaptées à l'écosystème Ollama. »
+
+« Le projet utilise numpy 1.26.4 (requis par torch 2.5 et faiss-cpu). Pour cette raison, pyarrow a été épinglé à la version 15.x (compatible numpy 1.x), évitant ainsi le conflit avec la version 26.x qui exige numpy >= 2.0. »
+
+« La bibliothèque datasets (dépendance de RAGAS) entre en conflit avec la version de pyarrow utilisée par le projet. Cette bibliothèque n'étant pas nécessaire pour le fonctionnement du RAG, elle a été désinstallée. Le projet utilise sentence-transformers en mode inférence uniquement, ce qui ne nécessite pas datasets. »
+
+« Le Sprint 5 a validé le framework d'évaluation sur un benchmark de 41 questions. Les résultats montrent une fidélité moyenne de 85.85% et une pertinence moyenne de 85.37%, avec un taux d'hallucination de 14.15%. La précision du contexte (66.59%) indique une marge d'amélioration dans la sélection des chunks, qui pourra être optimisée par un re-ranking ou un chunking sémantique plus fin. Le temps de traitement (156.9s par question) est acceptable pour un usage hors-ligne. »
+
+« Le Sprint 5 a validé le framework d'évaluation sur un benchmark de 41 questions. Les résultats montrent une fidélité moyenne de 85.85% et une pertinence moyenne de 85.37%, avec un taux d'hallucination de 14.15%. La précision du contexte (66.59%) indique une marge d'amélioration dans la sélection des chunks, qui pourra être optimisée par un re-ranking ou un chunking sémantique plus fin. Le temps de traitement (156.9s par question) est acceptable pour un usage hors-ligne. Les résultats détaillés sont disponibles dans le rapport PDF et le CSV joints. »

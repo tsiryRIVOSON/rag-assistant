@@ -1,0 +1,33 @@
+# src/config/model_config.yaml
+embeddings:
+  default_model: "all-MiniLM-L6-v2"
+  alternative_models:
+    - "paraphrase-MiniLM-L3-v2"
+    - "bge-m3"
+  cache_dir: "./data/embeddings_cache"
+  max_chunk_size: 512
+  chunk_overlap: 50
+  similarity_metric: "cosine"
+  top_k_default: 5
+
+chunking:
+  strategies:
+    fixed:
+      chunk_sizes: [256, 512, 1024]
+      overlaps: [0.1, 0.2]
+    semantic:
+      preferred: true
+    paragraph:
+      supported: true
+
+vector_store:
+  type: "chromadb"
+  persist_directory: "./data/vector_store"
+  collection_name: "documents"
+  metadata_fields:
+    - "doc_id"
+    - "filename"
+    - "page"
+    - "chunk_index"
+    - "chunk_type"
+    - "timestamp"

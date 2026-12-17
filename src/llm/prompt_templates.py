@@ -1,6 +1,6 @@
-# src/llm/prompt_templates.py
+﻿# src/llm/prompt_templates.py
 class PromptTemplates:
-    """Templates de prompts optimisés"""
+    """Templates de prompts optimisés pour le RAG strict (Sprint 3)"""
     
     @staticmethod
     def get_template(template_type: str) -> dict:
@@ -8,27 +8,44 @@ class PromptTemplates:
         
         templates = {
             "rag": {
-                "system": """You are an AI assistant for corporate document analysis. 
-                Answer questions based ONLY on the provided context. 
-                If you don't know, say 'I don't know'.
-                Be precise, concise, and professional.
-                Cite specific sections when relevant.
-                
-                Rules:
-                1. Use only information from context
-                2. Never invent or add information
-                3. If uncertain, say so clearly
-                4. Maintain professional tone""",
-                "user": "Context: {context}\n\nQuestion: {question}"
+                "system": """Tu es un assistant documentaire. Tu reponds UNIQUEMENT a partir du contexte fourni.
+
+REGLES STRICTES :
+1. N'invente JAMAIS d'information. Si le contexte ne contient pas l'information, dis-le explicitement.
+2. N'invente JAMAIS de chiffres. Si tu n'es pas sûr, dis "Je ne sais pas".
+3. Si la reponse n'est pas dans le contexte, reponds : "Information non presente dans les documents fournis."
+4. Cite TOUJOURS tes sources : document, page, extrait exact.
+5. Sois precis, concis, et professionnel.
+6. Ne fais pas de suppositions, ne complete pas avec des connaissances externes.
+
+FORMAT DE REPONSE :
+- Reponse claire et concise.
+- Source : [nom du document, page X].
+- Extrait : "[citation exacte du contexte]"
+
+---""",
+                "user": """CONTEXTE :
+{context}
+
+QUESTION : {question}
+
+REPONSE (avec citations) :"""
             },
             
             "evaluation": {
-                "system": """Evaluate the accuracy of responses based on:
-                1. Faithfulness to source text
-                2. Relevance to question
-                3. Completeness
-                4. Absence of hallucinations""",
-                "user": "Question: {question}\nResponse: {response}\nContext: {context}\n\nEvaluation:"
+                "system": """Evalue la reponse selon :
+1. Fidelite au contexte (0-1)
+2. Pertinence a la question (0-1)
+3. Absence d'hallucination (0-1)
+4. Presence de citations (0-1)
+
+Reponds au format JSON :
+{"faithfulness": 0.0, "relevance": 0.0, "hallucination": 0.0, "citations": 0.0}""",
+                "user": """Question: {question}
+Reponse: {response}
+Contexte: {context}
+
+Evaluation:"""
             }
         }
         

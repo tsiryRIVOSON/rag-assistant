@@ -3,20 +3,21 @@ streamlit>=1.30.0
 ollama>=0.1.0
 
 # LangChain
-langchain==0.1.0
-langchain-community==0.0.10
-langchain-text-splitters>=0.0.1
+langchain==0.2.16
+langchain-community==0.2.16
+langchain-text-splitters>=0.2.0
+langchain-core==0.2.43
 
 # ChromaDB
 chromadb>=0.5.0
 
 # Sentence Transformers
 sentence-transformers>=2.2.0
-transformers>=4.36.0
-torch>=2.1.0
+transformers>=4.36,<6
+torch>=2.6,<2.8
 
 # NumPy - Version compatible Windows
-numpy==2.0.0  # Si ça compile pas, essayer numpy==1.26.4
+numpy==1.26.4
 
 # Data Science
 pandas>=2.0.0
@@ -50,3 +51,19 @@ faiss-cpu>=1.7.4
 
 # Ou pgvector (si PostgreSQL)
 # psycopg2-binary>=2.9.9
+
+# Document loaders
+pypdf>=4.0.0
+
+# Recherche hybride (BM25)
+rank_bm25>=0.2.2
+
+# Compatibilité numpy 1.26 (streamlit/pyarrow)
+pyarrow>=14,<16
+
+# === Ajouts après réinstallation OS (session 2026-11-13) ===
+pypdf>=4.0.0
+rank_bm25>=0.2.2
+pyarrow>=14,<16
+
+bcrypt>=4.0.0

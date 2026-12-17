@@ -2,6 +2,7 @@
 import re
 from typing import List, Dict
 
+
 class IntelligentChunker:
     """Découpage intelligent avec gestion de la mémoire"""
     
@@ -15,18 +16,10 @@ class IntelligentChunker:
         ]
     
     def chunk_text(self, text: str, method: str = "fixed", max_chunks: int = 1000) -> List[Dict]:
-        """
-        Découpe le texte en chunks avec gestion de la mémoire
-        
-        Args:
-            text: Texte à découper
-            method: "fixed", "semantic", "paragraph"
-            max_chunks: Limite le nombre de chunks pour éviter les problèmes mémoire
-        """
-        # Limiter le texte si trop long
-        if len(text) > 1000000:  # 1 million de caractères
+        """Découpe le texte en chunks avec gestion de la mémoire"""
+        if len(text) > 1000000:
             text = text[:1000000]
-            print(f"⚠️ Texte tronqué à 1M caractères")
+            print(f"Texte tronqué à 1M caractères")
         
         if method == "semantic":
             return self._semantic_chunking(text)
@@ -36,19 +29,16 @@ class IntelligentChunker:
             return self._fixed_chunking(text, max_chunks)
     
     def _fixed_chunking(self, text: str, max_chunks: int = 1000) -> List[Dict]:
-        """Découpage fixe avec chevauchement et limite mémoire"""
+        """
+        Découpage fixe SANS recherche de fin de phrase.
+        Plus prévisible mathématiquement.
+        """
         chunks = []
         start = 0
         text_length = len(text)
         
         while start < text_length and len(chunks) < max_chunks:
             end = min(start + self.max_chunk_size, text_length)
-            
-            # Essayer de trouver une fin de phrase
-            chunk = text[start:end]
-            last_period = chunk.rfind('.')
-            if last_period > self.max_chunk_size // 2:
-                end = start + last_period + 1
             
             chunks.append({
                 "text": text[start:end],
@@ -60,13 +50,20 @@ class IntelligentChunker:
                 }
             })
             
-            # Avancer avec chevauchement
-            start = end - self.chunk_overlap
+            # CORRECTIF : si on a atteint la fin du texte, on s'arrête
+            if end >= text_length:
+                break
+            
+            # Avancer de (chunk_size - overlap)
+            next_start = end - self.chunk_overlap
+            if next_start <= start:
+                next_start = start + 1
+            start = next_start
         
         return chunks
     
     def _semantic_chunking(self, text: str) -> List[Dict]:
-        """Découpage sémantique par paragraphes"""
+        """Découpage sémantique par phrases"""
         try:
             from nltk.tokenize import sent_tokenize
             sentences = sent_tokenize(text)

@@ -1,0 +1,209 @@
+{
+  "questions": [
+    {
+      "question": "Quel est le chiffre d'affaires de TechNova Solutions en 2025 ?",
+      "ground_truth": "48,3 millions d'euros",
+      "expected_context": "Le chiffre d'affaires consolidé atteint 48,3 millions d'euros, en hausse de 18,7% par rapport à 2024."
+    },
+    {
+      "question": "Quel est le chiffre d'affaires de TechNova Solutions en 2024 ?",
+      "ground_truth": "40,7 millions d'euros",
+      "expected_context": "Le chiffre d'affaires 2024 était de 40,7 millions d'euros."
+    },
+    {
+      "question": "Quelle est la croissance du chiffre d'affaires entre 2024 et 2025 ?",
+      "ground_truth": "+18,7%",
+      "expected_context": "Le chiffre d'affaires progresse de 18,7% pour atteindre 48,3 millions d'euros."
+    },
+    {
+      "question": "Quel est le résultat net de 2025 ?",
+      "ground_truth": "4,5 millions d'euros",
+      "expected_context": "Le résultat net s'élève à 4,5 millions d'euros, en hausse de 45,2%."
+    },
+    {
+      "question": "Quel est le résultat net de 2024 ?",
+      "ground_truth": "3,1 millions d'euros",
+      "expected_context": "Le résultat net 2024 était de 3,1 millions d'euros."
+    },
+    {
+      "question": "Quelle est la hausse du résultat net entre 2024 et 2025 ?",
+      "ground_truth": "+45,2%",
+      "expected_context": "Le résultat net s'élève à 4,5 millions d'euros, en hausse de 45,2%."
+    },
+    {
+      "question": "Quel est l'EBITDA de 2025 ?",
+      "ground_truth": "8,1 millions d'euros",
+      "expected_context": "L'EBITDA 2025 est de 8,1 millions d'euros."
+    },
+    {
+      "question": "Quel est l'EBITDA de 2024 ?",
+      "ground_truth": "6,2 millions d'euros",
+      "expected_context": "L'EBITDA 2024 est de 6,2 millions d'euros."
+    },
+    {
+      "question": "Quelle est la marge brute en 2024 ?",
+      "ground_truth": "62%",
+      "expected_context": "La marge brute est passée de 62% à 64%."
+    },
+    {
+      "question": "Quelle est la marge brute en 2025 ?",
+      "ground_truth": "64%",
+      "expected_context": "La marge brute est passée de 62% à 64%."
+    },
+    {
+      "question": "Quel est l'effectif total de TechNova Solutions en 2025 ?",
+      "ground_truth": "450 collaborateurs",
+      "expected_context": "L'effectif est de 450 collaborateurs."
+    },
+    {
+      "question": "Quel est l'effectif total de TechNova Solutions en 2024 ?",
+      "ground_truth": "380 collaborateurs",
+      "expected_context": "L'effectif 2024 était de 380 collaborateurs."
+    },
+    {
+      "question": "Quelle est la trésorerie de 2025 ?",
+      "ground_truth": "14,2 millions d'euros",
+      "expected_context": "La trésorerie atteint 14,2 millions d'euros."
+    },
+    {
+      "question": "Quelle est la trésorerie de 2024 ?",
+      "ground_truth": "9,4 millions d'euros",
+      "expected_context": "La trésorerie 2024 était de 9,4 millions d'euros."
+    },
+    {
+      "question": "Quelle est la répartition du chiffre d'affaires par activité en 2025 ?",
+      "ground_truth": "Solutions bancaires : 30,1 M€ (62,3%), Conseil : 12,4 M€ (25,7%), RAG Assistant : 3,5 M€ (7,2%), Maintenance : 2,3 M€ (4,8%)",
+      "expected_context": "Solutions bancaires : 30,1 M€, Conseil et intégration : 12,4 M€, RAG Assistant : 3,5 M€, Maintenance : 2,3 M€."
+    },
+    {
+      "question": "Quelle est la part du chiffre d'affaires des solutions bancaires en 2025 ?",
+      "ground_truth": "62,3%",
+      "expected_context": "Les solutions bancaires représentent 62,3% du chiffre d'affaires."
+    },
+    {
+      "question": "Quelle est la croissance du segment RAG Assistant ?",
+      "ground_truth": "+66,7%",
+      "expected_context": "Le segment RAG Assistant connaît la plus forte croissance (+66,7%)."
+    },
+    {
+      "question": "Quelle est la répartition géographique du chiffre d'affaires en 2025 ?",
+      "ground_truth": "France : 31,4 M€ (65%), Maroc : 8,7 M€ (18%), Belgique : 4,3 M€ (8,9%), Suisse : 2,1 M€ (4,3%)",
+      "expected_context": "France : 31,4 M€, Maroc : 8,7 M€, Belgique : 4,3 M€, Suisse : 2,1 M€."
+    },
+    {
+      "question": "Quelle est la part du chiffre d'affaires de la France en 2025 ?",
+      "ground_truth": "65%",
+      "expected_context": "La France reste le marché principal (65% du CA)."
+    },
+    {
+      "question": "Quelle est la croissance du marché marocain ?",
+      "ground_truth": "+34%",
+      "expected_context": "Le Maroc progresse fortement (+34%) grâce à l'ouverture du bureau de Casablanca."
+    },
+    {
+      "question": "Quels sont les principaux risques identifiés pour 2026 ?",
+      "ground_truth": "Dépendance aux banques françaises, concurrence, risque de change, cybersécurité, pénurie de talents",
+      "expected_context": "Les principaux risques sont : dépendance aux banques françaises, concurrence accrue, risque de change, cybersécurité, pénurie de talents."
+    },
+    {
+      "question": "Quel est le montant de la levée de fonds réalisée en 2025 ?",
+      "ground_truth": "8 millions d'euros",
+      "expected_context": "Levée de fonds de 8 millions d'euros auprès de Serena Capital."
+    },
+    {
+      "question": "Quel est le montant des charges d'exploitation en 2025 ?",
+      "ground_truth": "40,2 millions d'euros",
+      "expected_context": "Les charges d'exploitation s'élèvent à 40,2 millions d'euros."
+    },
+    {
+      "question": "Quel est le poste de charges le plus important ?",
+      "ground_truth": "Salaires et charges (27,8 M€, 69%)",
+      "expected_context": "Les charges de personnel représentent 69% du total (27,8 M€)."
+    },
+    {
+      "question": "Quel est le montant de la masse salariale en 2025 ?",
+      "ground_truth": "27,8 millions d'euros",
+      "expected_context": "La masse salariale s'élève à 27,8 millions d'euros."
+    },
+    {
+      "question": "Quel est le salaire moyen brut annuel ?",
+      "ground_truth": "61 800 euros",
+      "expected_context": "Le salaire moyen brut annuel est de 61 800 euros."
+    },
+    {
+      "question": "Quel est le montant des investissements en 2025 ?",
+      "ground_truth": "3,8 millions d'euros",
+      "expected_context": "Les investissements de l'année s'élèvent à 3,8 millions d'euros."
+    },
+    {
+      "question": "Quel est le budget R&D en pourcentage du chiffre d'affaires ?",
+      "ground_truth": "4,3%",
+      "expected_context": "Le budget R&D représente 4,3% du chiffre d'affaires."
+    },
+    {
+      "question": "Combien d'ingénieurs R&D TechNova emploie-t-il ?",
+      "ground_truth": "35 ingénieurs",
+      "expected_context": "TechNova Solutions emploie 35 ingénieurs R&D (8% de l'effectif total)."
+    },
+    {
+      "question": "Quel est le ratio d'endettement en 2025 ?",
+      "ground_truth": "0,6x",
+      "expected_context": "Le taux d'endettement baisse de 0,8x à 0,6x."
+    },
+    {
+      "question": "Quel est le ROE (Return on Equity) en 2025 ?",
+      "ground_truth": "24,9%",
+      "expected_context": "Le ROE atteint 24,9%."
+    },
+    {
+      "question": "Quel est le délai de paiement clients en 2025 ?",
+      "ground_truth": "58 jours",
+      "expected_context": "Le délai de paiement clients est maîtrisé à 58 jours."
+    },
+    {
+      "question": "Quels sont les objectifs financiers pour 2026 ?",
+      "ground_truth": "CA : 58 M€ (+20%), EBITDA : 10 M€ (+23%), Résultat net : 5,8 M€ (+29%), Effectif : 520 (+15%)",
+      "expected_context": "Objectifs 2026 : CA 58 M€, EBITDA 10 M€, Résultat net 5,8 M€, Effectif 520."
+    },
+    {
+      "question": "Combien de collaborateurs sont projetés pour 2026 ?",
+      "ground_truth": "520 collaborateurs",
+      "expected_context": "Effectif 2026 : 520 collaborateurs (+15%)."
+    },
+    {
+      "question": "Quel est l'objectif de chiffre d'affaires pour 2026 ?",
+      "ground_truth": "58 millions d'euros",
+      "expected_context": "Chiffre d'affaires 2026 : 58 M€ (+20%)."
+    },
+    {
+      "question": "Qui est le Président du conseil d'administration ?",
+      "ground_truth": "Jean Dupont",
+      "expected_context": "Jean Dupont (Président, fondateur)."
+    },
+    {
+      "question": "Qui est la Directrice Générale ?",
+      "ground_truth": "Marie Martin",
+      "expected_context": "Marie Martin (Directrice Générale)."
+    },
+    {
+      "question": "Qui est le Directeur Financier ?",
+      "ground_truth": "Pierre Durand",
+      "expected_context": "Pierre Durand (Directeur Financier)."
+    },
+    {
+      "question": "Quelle est la politique de télétravail ?",
+      "ground_truth": "2 jours par semaine",
+      "expected_context": "Politique de télétravail (2 jours/semaine)."
+    },
+    {
+      "question": "Quelle certification a été obtenue en juin 2025 ?",
+      "ground_truth": "ISO 27001",
+      "expected_context": "Certification ISO 27001 obtenue en juin 2025."
+    },
+    {
+      "question": "Quel est le nombre total de membres du conseil d'administration ?",
+      "ground_truth": "7 membres",
+      "expected_context": "Le conseil d'administration est composé de 7 membres."
+    }
+  ]
+}

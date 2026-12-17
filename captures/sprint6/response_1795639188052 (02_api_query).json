@@ -1,0 +1,52 @@
+{
+  "answer": "Chiffre d'affaires 2025 : 48,3 millions d'euros.\n\nSource : Synthèse de l'année 2025, page 2.\n\nExtrait : \"Le chiffre d'affaires consolidé atteint 48,3 millions d'euros, en hausse de 18,7% par rapport à 2024.\"",
+  "sources": [
+    {
+      "text": "Synthèse de l'année 2025\n1.1 Faits marquants\nL'année 2025 a été marquée par une croissance soutenue de l'activité de TechNova Solutions, portée par\nle développement de nouvelles offres dans le secteur bancaire et l'expansion sur le marché marocain. Le\nchiffre d'affaires consolidé atteint 48,3 millions d'euros, en hausse de 18,7% par rapport à 2024.",
+      "score": 1.1046251986830709,
+      "metadata": {
+        "name": "rapport_financier_technova_2025.pdf",
+        "source": "rapport_financier_technova_2025.pdf"
+      }
+    },
+    {
+      "text": "Analyse du chiffre d'affaires\n2.1 Répartition par activité\nLe chiffre d'affaires se répartit entre trois activités principales :\nActivité CA 2024 CA 2025 Part 2025 Croissance\nSolutions bancaires 24,8 M€ 30,1 M€ 62,3% +21,4%\nConseil et intégration 11,2 M€ 12,4 M€ 25,7% +10,7%\nRAG Assistant (SaaS) 2,1 M€ 3,5 M€ 7,2% +66,7%\nMaintenance 2,6 M€ 2,3 M€ 4,8% -11,5%\nTotal 40,7 M€ 48,3 M€ 100% +18,7%\nLes  solutions  bancaires  représentent  62,3%  du  chiffre  d'affaires  et  progressent  de  21,4%.",
+      "score": 0.6762356158124087,
+      "metadata": {
+        "name": "rapport_financier_technova_2025.pdf",
+        "source": "rapport_financier_technova_2025.pdf"
+      }
+    },
+    {
+      "text": "1.2 Indicateurs clés\nLes indicateurs financiers clés de l'exercice 2025 sont les suivants :\nIndicateur 2024 2025 Variation\nChiffre d'affaires 40,7 M€ 48,3 M€ +18,7%\nMarge brute 62% 64% +2 pts\nEBITDA 6,2 M€ 8,1 M€ +30,6%\nRésultat net 3,1 M€ 4,5 M€ +45,2%\nEffectif 380 450 +18,4%\nTrésorerie 9,4 M€ 14,2 M€ +51,1%\nLe chiffre d'affaires progresse de 18,7% pour atteindre 48,3 millions d'euros. Le résultat net s'élève à 4,5\nmillions d'euros, en hausse de 45,2%.",
+      "score": 0.5534109944177203,
+      "metadata": {
+        "name": "rapport_financier_technova_2025.pdf",
+        "source": "rapport_financier_technova_2025.pdf"
+      }
+    },
+    {
+      "text": "La trésorerie atteint 14,2 millions d'euros, renforcée par la levée de\nfonds. Page 2 - ConfidentielTechNova Solutions - Rapport Financier Annuel 2025\n2.",
+      "score": 0.49439409199668355,
+      "metadata": {
+        "name": "rapport_financier_technova_2025.pdf",
+        "source": "rapport_financier_technova_2025.pdf"
+      }
+    },
+    {
+      "text": "Les principaux faits marquants de l'exercice sont :\n- Signature de 3 nouveaux contrats majeurs avec des banques de premier rang (BPCE, Crédit Agricole,\nAttijariwafa Bank). - Ouverture d'un nouveau bureau à Casablanca (25 collaborateurs). - Lancement de la plateforme RAG Assistant, dédiée à l'analyse documentaire intelligente. - Certification ISO 27001 obtenue en juin 2025. - Levée de fonds de 8 millions d'euros auprès de Serena Capital.",
+      "score": 0.37503985464572903,
+      "metadata": {
+        "name": "rapport_financier_technova_2025.pdf",
+        "source": "rapport_financier_technova_2025.pdf"
+      }
+    }
+  ],
+  "metrics": {
+    "faithfulness": 0.5,
+    "relevance": 0.5,
+    "context_precision": 0.5,
+    "hallucination": 0.5
+  },
+  "latency": 15.486637592315674
+}

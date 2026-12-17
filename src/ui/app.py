@@ -1,23 +1,17 @@
-# src/ui/app.py
+﻿# src/ui/app.py - Version Finale avec navigation en sidebar
 import streamlit as st
-import pandas as pd
-import plotly.express as px
-from datetime import datetime
-import os
 import sys
+import os
 import gc
+import time
+import subprocess
+from datetime import datetime
+import pandas as pd
+import numpy as np
+import plotly.express as px
+import plotly.graph_objects as go
+from io import BytesIO
 
-# Désactiver les vérifications en ligne
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["TRANSFORMERS_OFFLINE"] = "1"
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
-
-# Supprimer les logs inutiles de transformers
-import logging
-logging.getLogger("transformers").setLevel(logging.ERROR)
-logging.getLogger("sentence_transformers").setLevel(logging.ERROR)
-
-# Ajout du path pour imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core.document_processor import DocumentProcessor
@@ -27,468 +21,513 @@ from retrieval.vector_store import VectorStore
 from retrieval.hybrid_search import HybridSearch
 from llm.ollama_client import OllamaClient
 from llm.prompt_templates import PromptTemplates
+from llm.guardrails import SecurityGuardrails
+from llm.memory import ConversationMemory
 from evaluation.ragas_evaluator import RagasEvaluator
 
-# Configuration Streamlit
-st.set_page_config(
-    page_title="RAG Assistant",
-    page_icon="🤖",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+try:
+    from fpdf import FPDF
+    FPDF_AVAILABLE = True
+except ImportError:
+    FPDF_AVAILABLE = False
 
-# ✅ Initialisation du thème
-if "theme" not in st.session_state:
-    st.session_state.theme = "Windows 11 Light"
+# ==================== CONFIG ====================
+st.set_page_config(page_title="RAG Assistant Pro", page_icon="🤖", layout="wide", initial_sidebar_state="expanded")
 
-# ✅ Fonction pour appliquer le thème
-def apply_theme(theme_name):
-    """Applique le thème sélectionné"""
-    themes = {
-        "Windows 11 Light": {
-            "bg": "#f3f3f3",
-            "card_bg": "#ffffff",
-            "text": "#1a1a1a",
-            "accent": "#0078d4",
-            "button_hover": "#106ebe",
-            "sidebar_bg": "#fafafa",
-            "header_bg": "#f3f3f3"
-        },
-        "Dark Mode": {
-            "bg": "#1e1e1e",
-            "card_bg": "#2d2d2d",
-            "text": "#e0e0e0",
-            "accent": "#bb86fc",
-            "button_hover": "#9f6ef5",
-            "sidebar_bg": "#252525",
-            "header_bg": "#1e1e1e"
-        },
-        "VS Code Dark": {
-            "bg": "#1e1e2e",
-            "card_bg": "#252535",
-            "text": "#d4d4d4",
-            "accent": "#007acc",
-            "button_hover": "#0098f1",
-            "sidebar_bg": "#252535",
-            "header_bg": "#1e1e2e"
-        },
-        "VS Code Light": {
-            "bg": "#ffffff",
-            "card_bg": "#f9f9f9",
-            "text": "#1e1e1e",
-            "accent": "#007acc",
-            "button_hover": "#0062a3",
-            "sidebar_bg": "#f5f5f5",
-            "header_bg": "#ffffff"
-        },
-        "Monokai": {
-            "bg": "#272822",
-            "card_bg": "#3e3d32",
-            "text": "#f8f8f2",
-            "accent": "#a6e22e",
-            "button_hover": "#82c91e",
-            "sidebar_bg": "#272822",
-            "header_bg": "#272822"
-        }
+# === AUTHENTIFICATION ===
+from ui.login import render_login
+
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+if not st.session_state.authenticated:
+    render_login()
+    st.stop()   # ← arrête l'exécution du reste de l'app
+
+st.markdown("""
+<style>
+    .main-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        padding: 2rem; border-radius: 16px; color: white; margin-bottom: 2rem;
     }
+    .main-header h1 { color: white; margin: 0; font-size: 2rem; }
+    .main-header p { color: rgba(255,255,255,0.85); margin: 0.5rem 0 0 0; }
+    div[data-testid="stMetric"] {
+        background: #ffffff; padding: 1.2rem; border-radius: 12px;
+        border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    div[data-testid="stMetricValue"] { color: #111827 !important; font-weight: 700; }
+    div[data-testid="stButton"] > button[kind="secondary"]:has-text("Supprimer") {
+        background-color: #fee2e2 !important; color: #dc2626 !important; border: 1.5px solid #fca5a5 !important;
+    }
+    div[data-testid="stButton"] > button[kind="secondary"]:has-text("Supprimer"):hover {
+        background-color: #dc2626 !important; color: white !important;
+    }
+    .stChatFloatingInputContainer { bottom: 20px; }
     
-    theme = themes.get(theme_name, themes["Windows 11 Light"])
-    
-    # Appliquer le CSS
-    st.markdown(f"""
-    <style>
-        /* Background */
-        .stApp {{
-            background: {theme['bg']};
-            color: {theme['text']};
-        }}
-        
-        /* Sidebar */
-        [data-testid="stSidebar"] {{
-            background: {theme['sidebar_bg']};
-        }}
-        
-        /* Header */
-        .window-header {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-        }}
-        
-        /* Cards */
-        .card {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-        }}
-        
-        /* Buttons */
-        .stButton > button {{
-            background: {theme['accent']};
-            color: white;
-            border: none;
-            border-radius: 4px;
-            transition: all 0.3s;
-        }}
-        
-        .stButton > button:hover {{
-            background: {theme['button_hover']};
-        }}
-        
-        /* Metrics */
-        [data-testid="stMetric"] {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-            padding: 15px;
-            border-radius: 8px;
-        }}
-        
-        /* Chat messages */
-        [data-testid="stChatMessage"] {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-        }}
-        
-        /* Input */
-        .stTextInput input {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-            border: 1px solid {theme['accent']};
-        }}
-        
-        /* Selectbox */
-        .stSelectbox div[data-baseweb="select"] {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-        }}
-        
-        /* Slider */
-        .stSlider {{
-            color: {theme['accent']};
-        }}
-        
-        /* Dataframe */
-        .stDataFrame {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-        }}
-        
-        /* Success / Info / Warning */
-        .st-success {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-        }}
-        
-        /* Chat input */
-        [data-testid="stChatInput"] {{
-            background: {theme['card_bg']};
-            color: {theme['text']};
-        }}
-    </style>
-    """, unsafe_allow_html=True)
+    /* Style pour les boutons de la sidebar */
+    [data-testid="stSidebar"] button {
+        text-align: left;
+        padding-left: 1rem;
+        border-radius: 8px;
+    }
+</style>
+""", unsafe_allow_html=True)
 
-# ✅ Appliquer le thème au démarrage
-apply_theme(st.session_state.theme)
+# ==================== DÉTECTION DYNAMIQUE ====================
+@st.cache_resource(show_spinner=False)
+def get_available_models():
+    try:
+        result = subprocess.run(
+            ["ollama", "list"],
+            capture_output=True, text=True, timeout=10,
+        )
+        lines = result.stdout.strip().split("\n")[1:]
+        models = []
+        for line in lines:
+            if line.strip():
+                parts = line.split()
+                if parts:
+                    model_name = parts[0]
+                    if model_name.endswith(":latest"):
+                        model_name = model_name.replace(":latest", "")
+                    models.append(model_name)
+        return models if models else ["phi3"]
+    except Exception:
+        return ["phi3"]
 
-class RAGAssistant:
-    def __init__(self):
-        self.doc_processor = DocumentProcessor()
-        self.chunker = IntelligentChunker()
-        self.embedder = EmbeddingGenerator()
-        self.vector_store = VectorStore()
-        self.hybrid_search = HybridSearch(self.vector_store)
-        self.ollama = OllamaClient()
-        self.prompts = PromptTemplates()
-        self.evaluator = RagasEvaluator()
-        
-    def render_sidebar(self):
-        """Barre latérale avec sélection de thème"""
-        with st.sidebar:
-            st.markdown("### 🖥️ RAG Assistant")
-            
-            # ✅ Sélection du thème
-            st.markdown("### 🎨 Thème")
-            selected_theme = st.selectbox(
-                "Choisir un thème",
-                ["Windows 11 Light", "Dark Mode", "VS Code Dark", "VS Code Light", "Monokai"],
-                index=["Windows 11 Light", "Dark Mode", "VS Code Dark", "VS Code Light", "Monokai"].index(st.session_state.theme)
-            )
-            
-            # ✅ Appliquer le thème sélectionné
-            if selected_theme != st.session_state.theme:
-                st.session_state.theme = selected_theme
-                apply_theme(selected_theme)
-                st.rerun()
-            
-            # Menu
-            st.markdown("---")
-            st.markdown("### 📊 Navigation")
-            menu = st.radio(
-                "",
-                ["📊 Dashboard", "📄 Documents", "💬 Chat", "📈 Évaluation"]
-            )
-            
-            # Configuration LLM
-            st.markdown("---")
-            st.markdown("### ⚙️ Configuration")
-            
-            model = st.selectbox(
-                "Modèle LLM",
-                ["phi3", "llama3", "mistral", "qwen", "deepseek"],
-                help="Changez de modèle sans redémarrer"
-            )
-            
-            temperature = st.slider(
-                "Température",
-                0.0, 1.0, 0.7, 0.1
-            )
-            
-            # Statut
-            st.markdown("---")
-            st.markdown("### 📊 Statut")
-            st.success("🟢 Système actif")
-            
-            return menu, model, temperature
+
+# ==================== CACHE DES COMPOSANTS ====================
+@st.cache_resource(show_spinner="Chargement des modèles...")
+def get_components():
+    vs = VectorStore()
+    ollama_client = OllamaClient(model_name="phi3")
+    return {
+        "doc_processor": DocumentProcessor(),
+        "embedder": EmbeddingGenerator(),
+        "vector_store": vs,
+        "hybrid_search": HybridSearch(vs),
+        "ollama": ollama_client,
+        "prompts": PromptTemplates(),
+        "evaluator": RagasEvaluator(
+            ollama_client=ollama_client,
+            judge_model="qwen2.5:0.5b",
+        ),
+        "guardrails": SecurityGuardrails(),
+        "memory": ConversationMemory(max_messages=10),
+    }
+
+@st.cache_resource(show_spinner="Chargement du modèle d'embedding...")
+def get_embedder():
+    """Chargé uniquement au premier usage (indexation ou chat)."""
+    from core.embeddings import EmbeddingGenerator
+    return EmbeddingGenerator()
+
+# ==================== INITIALISATION (ORDRE STRICT) ====================
+# 1. Composants (dépend de Ollama)
+comps = get_components()
+
+# 2. Liste des modèles (dépend de Ollama)
+available_models = get_available_models()
+
+# 3. Session state (dépend de available_models)
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "eval_history" not in st.session_state:
+    st.session_state.eval_history = []
+if "current_model" not in st.session_state:
+    st.session_state.current_model = available_models[0] if available_models else "phi3"
+if "menu" not in st.session_state:
+    st.session_state.menu = "Tableau de bord"
+
+
+# ==================== SIDEBAR ====================
+with st.sidebar:
+    st.markdown(f"👤 Connecté : **{st.session_state.username}**")
+    if st.button("🚪 Se déconnecter", use_container_width=True):
+        st.session_state.authenticated = False
+        st.session_state.username = None
+        st.rerun()
+    # --- NAVIGATION ---
+    st.markdown("### 📊 Navigation")
     
-    def render_dashboard(self):
-        """Dashboard principal"""
-        st.markdown("""
-        <div class="window-header">
-            <h1>📊 Tableau de Bord</h1>
-            <p>Assistant RAG Intelligent - Analyse et Gestion Documentaire</p>
-        </div>
-        """, unsafe_allow_html=True)
+    if st.button("Tableau de bord", use_container_width=True):
+        st.session_state.menu = "Tableau de bord"
+    if st.button("Documents", use_container_width=True):
+        st.session_state.menu = "Documents"
+    if st.button("Chat", use_container_width=True):
+        st.session_state.menu = "Chat"
+    if st.button("Évaluation", use_container_width=True):
+        st.session_state.menu = "Évaluation"
+    
+    st.markdown("---")
+
+    # --- CONFIGURATION ---
+    st.markdown("### ⚙️ Configuration")
+    
+    model_choice = st.selectbox(
+        "Modèle LLM",
+        available_models,
+        index=available_models.index(st.session_state.current_model) if st.session_state.current_model in available_models else 0,
+        help="Modèles détectés dans Ollama"
+    )
+    
+    if comps["ollama"].model_name != model_choice:
+        comps["ollama"].change_model(model_choice)
+        st.session_state.current_model = model_choice
+    
+    st.markdown("### ⚡ Mode de génération")
+    mode = st.radio(
+        "Mode",
+        ["Rapide", "Qualité"],
+        help="Rapide = réponses courtes (5-15s) | Qualité = réponses complètes (60-90s)"
+    )
+    
+    if mode == "Rapide":
+        num_predict = 128
+        k_chunks = 3
+    else:
+        num_predict = 256
+        k_chunks = 8
+    
+    temperature = st.slider("Température", 0.0, 1.0, 0.7, 0.1)
+    
+    st.markdown("---")
+    st.markdown("### 🛠️ Paramètres d'indexation")
+    chunk_method = st.selectbox("Méthode", ["semantic", "fixed", "paragraph"])
+    max_chunks = st.number_input("Max chunks", min_value=10, max_value=2000, value=500, step=10, help="10 à 2000")
+    max_chunk_size = st.number_input("Taille chunk (caractères)", min_value=128, max_value=2048, value=512, step=64, help="128 à 2048")
+    chunk_overlap = st.number_input("Chevauchement (caractères)", min_value=0, max_value=256, value=50, step=10, help="0 à 256")
+    
+    st.markdown("---")
+    st.markdown("### 🛡️ Sécurité")
+    st.success("Guardrails actifs")
+    st.caption("Prompt injection • Données sensibles • Hors-sujet")
+    
+    st.markdown("---")
+    st.markdown("### 🧠 Mémoire")
+    st.info(f"{len(comps['memory'].messages)} messages en mémoire")
+    if st.button("🗑️ Effacer l'historique", use_container_width=True):
+        comps["memory"].clear()
+        st.session_state.messages = []
+        st.success("Historique effacé")
+        st.rerun()
+    
+    st.markdown("---")
+    st.success(f"🟢 {model_choice} • {mode}")
+
+# ==================== HEADER ====================
+st.markdown("""
+<div class="main-header">
+    <h1>RAG Assistant Pro</h1>
+    <p>Assistant RAG intelligent avec recherche hybride, guardrails et mémoire</p>
+</div>
+""", unsafe_allow_html=True)
+
+# ==================== CONTENU PRINCIPAL ====================
+
+# ===== PAGE 1 : DASHBOARD =====
+if st.session_state.menu == "Tableau de bord":
+    docs = comps["vector_store"].list_documents()
+    unique_docs = set(d["name"] for d in docs)
+    nb_docs = len(unique_docs)
+    nb_chunks = len(comps["vector_store"].texts)
+    
+    eval_history = st.session_state.eval_history
+    nb_queries = len(eval_history)
+    if nb_queries > 0:
+        avg_faith = np.mean([e["faithfulness"] for e in eval_history])
+        avg_relev = np.mean([e["relevance"] for e in eval_history])
+        avg_hallu = np.mean([e["hallucination"] for e in eval_history])
+    else:
+        avg_faith = avg_relev = avg_hallu = 0.0
+
+    col1, col2, col3, col4 = st.columns(4)
+    with col1: st.metric("Documents indexés", f"{nb_docs:,}", f"{len(docs)} chunks")
+    with col2: st.metric("Chunks en base", f"{nb_chunks:,}")
+    with col3: st.metric("Requêtes évaluées", f"{nb_queries:,}")
+    with col4: st.metric("Hallucination moy.", f"{avg_hallu:.2%}", delta=f"{avg_faith:.1%} fidélité" if nb_queries else None)
+
+    st.markdown("---")
+    st.markdown("### 📈 Évolution des performances")
+    
+    if nb_queries > 0:
+        df_eval = pd.DataFrame(eval_history)
+        df_eval["timestamp"] = pd.to_datetime(df_eval["timestamp"])
         
-        # Statistiques
-        col1, col2, col3, col4 = st.columns(4)
+        fig = px.line(
+            df_eval, x="timestamp", y=["faithfulness", "relevance", "hallucination"],
+            title="Évolution des métriques RAG",
+            labels={"value": "Score", "variable": "Métrique", "timestamp": "Date"},
+            color_discrete_map={"faithfulness": "#10b981", "relevance": "#3b82f6", "hallucination": "#ef4444"}
+        )
+        fig.update_traces(
+            hovertemplate="<b>%{y:.2%}</b><br>%{x|%d/%m/%Y %H:%M}<extra></extra>",
+            line=dict(width=3),
+            mode="lines+markers"
+        )
+        fig.update_layout(
+            hovermode="x unified",
+            plot_bgcolor="white", paper_bgcolor="white",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02)
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.info("💡 Lancez des requêtes dans le Chat pour voir apparaître les métriques ici.")
+
+# ===== PAGE 2 : DOCUMENTS =====
+elif st.session_state.menu == "Documents":
+    
+    # 1. Section Importer (pleine largeur)
+    st.markdown("### 📤 Importer")
+    uploaded_files = st.file_uploader("PDFs", type=['pdf'], accept_multiple_files=True, label_visibility="collapsed")
+    
+    if uploaded_files:
+        for file in uploaded_files:
+            with st.expander(f"📄 {file.name} ({file.size/1024:.1f} Ko)"):
+                file.seek(0)
+                text = comps["doc_processor"].extract_text(file)
+                st.markdown(f"**Caractères :** `{len(text):,}`")
+                st.code(text[:500] + ("..." if len(text)>500 else ""), language="text")
+
+        if st.button("🚀 Lancer l'indexation", type="primary", use_container_width=True):
+            st.markdown("---")
+            st.markdown("### 📊 Détail de l'indexation")
+            
+            progress = st.progress(0)
+            status = st.empty()
+            success_count = 0
+            
+            for i, file in enumerate(uploaded_files):
+                status.info(f"Traitement {i+1}/{len(uploaded_files)} : {file.name}")
+                try:
+                    file.seek(0)
+                    text = comps["doc_processor"].extract_text(file)
+                    
+                    chunker = IntelligentChunker(
+                        max_chunk_size=max_chunk_size,
+                        chunk_overlap=chunk_overlap
+                    )
+                    chunks = chunker.chunk_text(text, method=chunk_method, max_chunks=max_chunks)
+                    texts = [c["text"] for c in chunks]
+                    
+                    with st.spinner(f"🧠 Génération des embeddings ({len(texts)} chunks)..."):
+                        embeddings = get_embedder().generate(texts) # Utilisation du lazy loading
+                        
+                    metadata = [{"name": file.name, "source": file.name} for _ in texts]
+                    comps["vector_store"].add(embeddings, texts, metadata)
+                    st.success(f"✅ {file.name} indexé ({len(chunks)} chunks)")
+                    success_count += 1
+                    
+                    del text, chunks, texts, embeddings, metadata
+                    gc.collect()
+                except Exception as e:
+                    st.error(f"❌ Erreur sur {file.name} : {type(e).__name__}: {e}")
+                
+                progress.progress((i + 1) / len(uploaded_files))
+            
+            status.empty()
+            if success_count > 0:
+                st.balloons()
+
+    # 2. Section Documents indexés (en dessous)
+    st.markdown("---")
+    st.markdown("### 📚 Documents indexés")
+    
+    docs = comps["vector_store"].list_documents()
+    unique_docs = list(set(d['name'] for d in docs))
+    
+    if not unique_docs:
+        st.info("Aucun document indexé pour le moment.")
+    else:
+        # Pour chaque document, on crée une ligne avec le nom à gauche et le bouton à droite
+        for idx, doc_name in enumerate(unique_docs):
+            # Création de colonnes : le nom prend beaucoup de place, le bouton juste ce qu'il faut
+            col_doc, col_btn = st.columns([8, 1]) 
+            
+            with col_doc:
+                st.markdown(f"📄 **{doc_name}**")
+            with col_btn:
+                # Le bouton est bien aligné à droite
+                if st.button("supprimer", key=f"del_{idx}", help="Supprimer ce document"):
+                    if comps["vector_store"].delete_document(doc_name):
+                        st.success(f"{doc_name} supprimé.")
+                        st.rerun()
+
+# ===== PAGE 3 : CHAT =====
+elif st.session_state.menu == "Chat":
+    if not st.session_state.messages:
+        st.info("👋 Posez votre première question sur vos documents.")
+    
+    for msg in st.session_state.messages:
+        if msg.get("pending"):
+            continue
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if msg.get("metrics"):
+                m = msg["metrics"]
+                st.caption(f"📊 Fidélité: {m['faithfulness']:.2%} • Pertinence: {m['relevance']:.2%} • Hallucination: {m['hallucination']:.2%}")
+            if msg.get("elapsed"):
+                st.caption(f"⏱️ Temps de réponse : {msg['elapsed']:.1f}s")
+            if msg.get("blocked"):
+                st.warning(f"🛡️ Requête bloquée par les guardrails")
+    
+    if prompt := st.chat_input("Posez votre question..."):
+        is_valid, reason_type, reason = comps["guardrails"].validate_input(prompt)
+        if not is_valid:
+            st.session_state.messages.append({"role": "user", "content": prompt})
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": f"🛡️ **Requête bloquée** ({reason_type}) : {reason}",
+                "blocked": True,
+                "pending": False
+            })
+            st.error(f"🛡️ Requête bloquée ({reason_type}) : {reason}")
+            st.rerun()
         
-        with col1:
-            st.metric("Documents", "1,247", "+12")
-        with col2:
-            st.metric("Requêtes", "3,892", "+234")
-        with col3:
-            st.metric("Précision", "94.7%", "↑2.3%")
-        with col4:
-            st.metric("Taux Hallucination", "3.2%", "↓0.8%")
+        has_sensitive, types = comps["guardrails"].check_sensitive_data(prompt)
+        if has_sensitive:
+            st.session_state.messages.append({"role": "user", "content": prompt})
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": f"🛡️ **Données sensibles détectées** : {', '.join(types)}. Requête bloquée par sécurité.",
+                "blocked": True,
+                "pending": False
+            })
+            st.error(f"🛡️ Données sensibles : {', '.join(types)}")
+            st.rerun()
         
-        # Graphiques
-        st.markdown("### 📈 Performances")
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
         
-        # Données de performance
-        import pandas as pd
-        import numpy as np
+        comps["memory"].add_user_message(prompt)
+        history_context = comps["memory"].get_context_for_llm(last_n=4)
         
-        dates = pd.date_range(start='2024-01-01', periods=30)
-        accuracy = np.random.normal(0.94, 0.02, 30)
-        hallucinations = np.random.normal(0.03, 0.01, 30)
-        
-        df = pd.DataFrame({
-            'Date': dates,
-            'Précision': accuracy,
-            'Hallucinations': hallucinations
+        with st.chat_message("assistant"):
+            start_time = time.time()
+            with st.spinner(f"🤖 {model_choice} analyse les documents..."):
+                # 1. Recherche (comme avant)
+                embedder = get_embedder()
+                query_embedding = embedder.generate_single(prompt)
+                raw_context = comps["hybrid_search"].search(prompt, query_embedding, k=k_chunks)
+                context = [doc["text"] for doc in raw_context]
+                
+                # 2. Préparation du template
+                template = comps["prompts"].get_template("rag").copy()
+                if history_context:
+                    template["user"] = history_context + "\n\n" + template["user"]
+                
+                # 3. LE STREAMING (Remplace l'ancien generate et st.markdown)
+                response = st.write_stream(
+                    comps["ollama"].generate_stream(
+                        prompt, context, template, temperature=temperature
+                    )
+                )
+                
+                elapsed = time.time() - start_time
+                
+                # 4. Évaluation (comme avant)
+                metrics = comps["evaluator"].evaluate(prompt, response, context)
+                st.caption(f"📊 Fidélité: {metrics['faithfulness']:.2%} • Pertinence: {metrics['relevance']:.2%} • Hallucination: {metrics['hallucination']:.2%}")
+                st.caption(f"⏱️ Temps de réponse : {elapsed:.1f}s")
+
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": response,
+            "metrics": metrics,
+            "pending": False,
+            "elapsed": elapsed
         })
         
-        fig = px.line(df, x='Date', y=['Précision', 'Hallucinations'],
-                     title="Évolution des Métriques RAG")
-        st.plotly_chart(fig, use_container_width=True)
+        st.session_state.eval_history.append({
+            "timestamp": datetime.now().isoformat(),
+            "question": prompt,
+            "faithfulness": metrics["faithfulness"],
+            "relevance": metrics["relevance"],
+            "hallucination": metrics["hallucination"],
+            "elapsed": elapsed,
+        })
+
+# ===== PAGE 4 : ÉVALUATION =====
+elif st.session_state.menu == "Évaluation":
+    col1, col2 = st.columns([2, 1], gap="large")
     
-    def render_documents(self):
-        st.markdown('<div class="window-header"><h1>📄 Gestion des Documents</h1><p>Importez et gérez vos documents</p></div>', unsafe_allow_html=True)
-        
-        col1, col2 = st.columns([1, 1])
-        
-        with col1:
-            st.markdown("### 📤 Importer")
-            uploaded_files = st.file_uploader("Déposez vos PDFs ici", type=['pdf'], accept_multiple_files=True)
-            
-            if uploaded_files:
-                if st.button("🚀 Indexer les documents", type="primary"):
-                    with st.spinner("Traitement en cours..."):
-                        for file in uploaded_files:
-                            try:
-                                text = self.doc_processor.extract_text(file)
-                                chunks = self.chunker.chunk_text(text, method="semantic", max_chunks=500)
-                                texts = [chunk["text"] for chunk in chunks]
-                                embeddings = self.embedder.generate(texts)
-                                metadata = [{"name": file.name, "source": file.name} for _ in texts]
-                                
-                                # Le VectorStore gère maintenant les doublons
-                                success = self.vector_store.add(embeddings, texts, metadata)
-                                
-                                if success:
-                                    st.success(f"✅ {file.name} indexé ({len(chunks)} chunks)")
-                                else:
-                                    st.warning(f"⚠️ {file.name} existe déjà.")
-                                
-                                # Libération mémoire
-                                del text, chunks, texts, embeddings, metadata
-                                gc.collect()
-                                
-                            except Exception as e:
-                                st.error(f"❌ Erreur avec {file.name}: {e}")
-                        st.rerun() # Rafraîchit l'affichage
-        
-        with col2:
-            st.markdown("### 📚 Documents Indexés")
-            docs = self.vector_store.list_documents()
-            
-            # Grouper par nom de fichier pour éviter d'afficher 50 fois le même nom
-            unique_docs = list(set([doc['name'] for doc in docs]))
-            
-            if unique_docs:
-                for doc_name in unique_docs:
-                    col_doc, col_btn = st.columns([4, 1])
-                    with col_doc:
-                        st.markdown(f"📄 **{doc_name}**")
-                    with col_btn:
-                        # Bouton de suppression
-                        if st.button("🗑️", key=f"del_{doc_name}"):
-                            if self.vector_store.delete_document(doc_name):
-                                st.success("Supprimé !")
-                                st.rerun()
-                            else:
-                                st.error("Erreur")
-            else:
-                st.info("Aucun document indexé.")
-    
-    def render_chat(self, temperature: float = 0.7):
-        """Interface de chat"""
-        st.markdown("""
-        <div class="window-header">
-            <h1>💬 Assistant RAG</h1>
-            <p>Posez vos questions sur vos documents</p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        # Historique
-        if "messages" not in st.session_state:
-            st.session_state.messages = []
-        
-        # Affichage messages
-        for message in st.session_state.messages:
-            with st.chat_message(message["role"]):
-                st.markdown(message["content"])
-        
-        # Input
-        if prompt := st.chat_input("Posez votre question..."):
-            st.session_state.messages.append({"role": "user", "content": prompt})
-            
-            with st.chat_message("user"):
-                st.markdown(prompt)
-            
-            # RAG Pipeline
-            with st.chat_message("assistant"):
-                with st.spinner("Réflexion en cours..."):
-                    # 1. Générer l'embedding de la requête
-                    query_embedding = self.embedder.generate_single(prompt)
-                    
-                    # 2. Recherche hybride (limité à 3 résultats pour la vitesse)
-                    raw_context = self.hybrid_search.search(prompt, query_embedding, k=3)
-                    
-                    # 3. Extraire le texte des résultats
-                    context = [doc["text"] for doc in raw_context]
-                    
-                    # 4. Génération AVEC température
-                    response = self.ollama.generate(
-                        prompt,
-                        context,
-                        self.prompts.get_template("rag"),
-                        temperature=temperature
-                    )
-                    
-                    st.markdown(response)
-                    
-                    # 5. Évaluation
-                    eval_result = self.evaluator.evaluate(
-                        prompt,
-                        response,
-                        context
-                    )
-                    
-                    # Afficher métriques
-                    st.caption(f"📊 Fidélité: {eval_result['faithfulness']:.2%} | "
-                              f"Pertinence: {eval_result['relevance']:.2%} | "
-                              f"Hallucination: {eval_result['hallucination']:.2%}")
-            
-            st.session_state.messages.append({"role": "assistant", "content": response})
-    
-    def render_evaluation(self):
-        """Tableau de bord d'évaluation"""
-        st.markdown("""
-        <div class="window-header">
-            <h1>📈 Évaluation & Métriques</h1>
-            <p>Analyse scientifique des performances RAG</p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        col1, col2 = st.columns([2, 1])
-        
-        with col1:
-            st.markdown("### 🔬 Analyse Ragas")
-            
-            # Historique d'évaluation
-            df = pd.DataFrame({
-                'Requête': [
-                    "Quel est le processus d'approbation?",
-                    "Qui sont les responsables RH?",
-                    "Procédure de sécurité IT?"
-                ],
-                'Fidélité': [0.92, 0.88, 0.95],
-                'Pertinence': [0.95, 0.90, 0.93],
-                'Hallucination': [0.04, 0.08, 0.02]
-            })
-            
-            st.dataframe(df, use_container_width=True)
-            
-            # Graphique radar
-            import plotly.graph_objects as go
-            
-            categories = ['Fidélité', 'Pertinence', 'Contextualisation', 'Hallucination']
+    with col1:
+        st.markdown("### 🔬 Analyse Ragas")
+        if st.session_state.eval_history:
+            df = pd.DataFrame(st.session_state.eval_history)
+            st.dataframe(df[["question", "faithfulness", "relevance", "hallucination"]], use_container_width=True, hide_index=True)
             
             fig = go.Figure()
             fig.add_trace(go.Scatterpolar(
-                r=[0.92, 0.95, 0.88, 0.96],
-                theta=categories,
-                fill='toself',
-                name='Performance RAG'
+                r=[
+                    df["faithfulness"].mean(),
+                    df["relevance"].mean(),
+                    1 - df["hallucination"].mean(),
+                    df["faithfulness"].mean() * 0.9,
+                ],
+                theta=["Fidélité", "Pertinence", "Absence d'hallucination", "Contextualisation"],
+                fill="toself", name="Performance RAG",
+                line_color="#3b82f6", fillcolor="rgba(59, 130, 246, 0.25)",
+                hovertemplate="<b>%{theta}</b><br>Score: %{r:.2%}<extra></extra>"
             ))
-            
             fig.update_layout(
-                polar=dict(
-                    radialaxis=dict(
-                        visible=True,
-                        range=[0, 1]
-                    )),
-                showlegend=True
+                polar=dict(radialaxis=dict(visible=True, range=[0, 1], tickformat=".0%")),
+                showlegend=False, margin=dict(l=40, r=40, t=40, b=40),
             )
-            
             st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("Aucune évaluation. Allez dans le Chat pour générer des données.")
+
+    with col2:
+        st.markdown("### 📊 Métriques moyennes")
+        if st.session_state.eval_history:
+            df = pd.DataFrame(st.session_state.eval_history)
+            st.metric("Fidélité", f"{df['faithfulness'].mean():.1%}")
+            st.metric("Pertinence", f"{df['relevance'].mean():.1%}")
+            st.metric("Hallucination", f"{df['hallucination'].mean():.1%}")
+            st.metric("Requêtes", f"{len(df)}")
         
-        with col2:
-            st.markdown("### 📊 Métriques Clés")
-            st.metric("Précision Moyenne", "92.3%", "+1.2%")
-            st.metric("Taux Hallucination", "3.4%", "-0.5%")
-            st.metric("Latence Moyenne", "1.2s", "-0.3s")
-            st.metric("Score Ragas", "8.7/10", "+0.4")
-
-# ✅ LE CACHE : Charge l'assistant une seule fois et le garde en mémoire
-@st.cache_resource(show_spinner=False)
-def get_rag_assistant():
-    """Charge l'assistant une seule fois et le garde en mémoire"""
-    return RAGAssistant()
-
-def main():
-    # ✅ On utilise la version en cache au lieu de RAGAssistant()
-    app = get_rag_assistant() # ✅ Utilisation du cache
-    
-    menu, model, temperature = app.render_sidebar()
-    
-    if menu == "📊 Dashboard":
-        app.render_dashboard()
-    elif menu == "📄 Documents":
-        app.render_documents()
-    elif menu == "💬 Chat":
-        app.render_chat(temperature)
-    elif menu == "📈 Évaluation":
-        app.render_evaluation()
-
-if __name__ == "__main__":
-    main()
+        st.markdown("---")
+        st.markdown("### 📥 Exporter")
+        
+        if st.session_state.eval_history:
+            csv = pd.DataFrame(st.session_state.eval_history).to_csv(index=False).encode("utf-8")
+            st.download_button("📄 Télécharger CSV", csv, "evaluations_rag.csv", "text/csv", use_container_width=True)
+            
+            if FPDF_AVAILABLE:
+                if st.button("📑 Générer le rapport PDF", use_container_width=True):
+                    pdf = FPDF()
+                    pdf.add_page()
+                    pdf.set_font("Helvetica", "B", 20)
+                    pdf.cell(0, 10, "Rapport d'evaluation RAG", ln=True, align="C")
+                    pdf.set_font("Helvetica", "", 12)
+                    pdf.cell(0, 10, f"Genere le {datetime.now().strftime('%d/%m/%Y a %H:%M')}", ln=True, align="C")
+                    pdf.ln(10)
+                    
+                    pdf.set_font("Helvetica", "B", 14)
+                    pdf.cell(0, 10, "Resume", ln=True)
+                    pdf.set_font("Helvetica", "", 11)
+                    df = pd.DataFrame(st.session_state.eval_history)
+                    pdf.cell(0, 7, f"Nombre de requetes : {len(df)}", ln=True)
+                    pdf.cell(0, 7, f"Fidelite moyenne : {df['faithfulness'].mean():.2%}", ln=True)
+                    pdf.cell(0, 7, f"Pertinence moyenne : {df['relevance'].mean():.2%}", ln=True)
+                    pdf.cell(0, 7, f"Taux d'hallucination moyen : {df['hallucination'].mean():.2%}", ln=True)
+                    pdf.ln(10)
+                    
+                    pdf.set_font("Helvetica", "B", 14)
+                    pdf.cell(0, 10, "Details des requetes", ln=True)
+                    pdf.set_font("Helvetica", "", 9)
+                    for i, row in df.iterrows():
+                        pdf.ln(4)
+                        pdf.set_font("Helvetica", "B", 10)
+                        q = row['question'][:80] + ('...' if len(row['question']) > 80 else '')
+                        pdf.multi_cell(0, 5, f"Q{i+1}: {q}")
+                        pdf.set_font("Helvetica", "", 9)
+                        pdf.cell(0, 5, f"  Fidelite: {row['faithfulness']:.2%} | Pertinence: {row['relevance']:.2%} | Hallucination: {row['hallucination']:.2%}", ln=True)
+                    
+                    pdf_bytes = bytes(pdf.output(dest="S"))
+                    st.download_button("📥 Télécharger le PDF", pdf_bytes, "rapport_rag.pdf", "application/pdf", use_container_width=True)
+            else:
+                st.caption("⚠️ Installez `fpdf2` pour l'export PDF : `pip install fpdf2`")

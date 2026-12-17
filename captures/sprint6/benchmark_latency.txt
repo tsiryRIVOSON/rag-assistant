@@ -1,0 +1,45 @@
+(venv) PS C:\Users\dell\Music\rag_assistant> python tests_sprints\sprint6\benchmark_latency.py
+======================================================================
+SPRINT 6 - T2 : MESURE DES TEMPS DE REPONSE
+======================================================================
+
+Question : Quel est le chiffre d'affaires de 2025 ?
+
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 3316.11it/s]
+1. Embedding : 67635 ms
+[OK] 26 documents charges depuis ./data/vector_store_faiss_test
+[OK] Base vectorielle FAISS initialisee: ./data/vector_store_faiss_test
+2. Recherche FAISS : 0 ms
+[OK] Modèle phi3 disponible
+3. Génération LLM : 113.2s
+
+TOTAL : 180.8s
+  - Embedding : 37.4%
+  - Recherche : 0.0%
+  - Génération : 62.6%
+(venv) PS C:\Users\dell\Music\rag_assistant>
+
+______________________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________________________________________________________________________
+
+
+(venv) PS C:\Users\dell\Music\rag_assistant> python tests_sprints\sprint6\benchmark_latency.py
+======================================================================
+SPRINT 6 - T2 : MESURE DES TEMPS DE REPONSE
+======================================================================
+
+Question : Quel est le chiffre d'affaires de 2025 ?
+
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2138.57it/s]
+1. Embedding : 11217 ms
+[OK] 26 documents charges depuis ./data/vector_store_faiss_test
+[OK] Base vectorielle FAISS initialisee: ./data/vector_store_faiss_test
+2. Recherche FAISS : 0 ms
+[OK] Modèle phi3 disponible
+3. Génération LLM : 89.9s
+
+TOTAL : 101.1s
+  - Embedding : 11.1%
+  - Recherche : 0.0%
+  - Génération : 88.9%
+(venv) PS C:\Users\dell\Music\rag_assistant>

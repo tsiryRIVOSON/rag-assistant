@@ -35,7 +35,7 @@ class HybridSearch:
         self.bm25 = BM25Okapi(tokenized_docs)
         self.documents_cache = documents
         self.cache_hash = current_hash
-        print(f"✅ Index BM25 construit/actualisé avec {len(documents)} documents")
+        print(f"Index BM25 construit/actualisé avec {len(documents)} documents")
     
     def search(self, query: str, embedding: np.ndarray, k: int = 10) -> List[Dict]:
         """Recherche hybride complète"""

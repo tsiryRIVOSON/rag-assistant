@@ -1,0 +1,225 @@
+(venv) PS C:\Users\dell\Music\rag_assistant> python tests_sprints\sprint6\benchmark_hyperparams.py
+======================================================================
+SPRINT 6 - T1 : BENCHMARK DES HYPERPARAMETRES
+======================================================================
+[OK] Modèle phi3 disponible
+
+--- chunk_size=256, k=3, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 5200.09it/s]
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[OK] 38 chunks ajoutes pour rapport.pdf
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2707.16it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1287.75it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1900.01it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2195.90it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2416.90it/s]
+  Temps moyen: 35.2s | Fidélité: 100.00% | Pertinence: 80.00%
+
+--- chunk_size=256, k=3, temp=0.7 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1638.15it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1850.98it/s]
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 929.74it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1940.22it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1860.08it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1823.71it/s]
+  Temps moyen: 31.1s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=256, k=5, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1948.35it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2153.08it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1223.18it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1031.09it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1934.40it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2356.16it/s]
+  Temps moyen: 50.1s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=256, k=5, temp=0.7 ---
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 833.56it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1361.20it/s]
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 784.18it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1578.40it/s]
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 716.86it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1618.88it/s]
+  Temps moyen: 26.0s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=256, k=8, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1533.15it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2851.16it/s]
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 620.32it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1371.60it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2195.97it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1888.14it/s]
+  Temps moyen: 42.8s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=256, k=8, temp=0.7 ---
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 779.72it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 3079.69it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1917.43it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1612.98it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1931.46it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1746.58it/s]
+  Temps moyen: 30.3s | Fidélité: 100.00% | Pertinence: 80.00%
+
+--- chunk_size=512, k=3, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2110.77it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2724.71it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1614.88it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2161.23it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2966.86it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1302.32it/s]
+  Temps moyen: 21.2s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=512, k=3, temp=0.7 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1871.91it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 3377.29it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2388.25it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1790.78it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2010.11it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1669.62it/s]
+  Temps moyen: 21.0s | Fidélité: 100.00% | Pertinence: 80.00%
+
+--- chunk_size=512, k=5, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2182.37it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2107.53it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1724.96it/s]
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 795.99it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2720.06it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1926.39it/s]
+  Temps moyen: 32.7s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=512, k=5, temp=0.7 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1814.46it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2866.54it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1830.27it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1678.34it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1628.91it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2478.48it/s]
+  Temps moyen: 26.3s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=512, k=8, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2203.79it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2323.36it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1202.33it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1773.21it/s]
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 777.52it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1465.71it/s]
+  Temps moyen: 40.7s | Fidélité: 100.00% | Pertinence: 80.00%
+
+--- chunk_size=512, k=8, temp=0.7 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1603.54it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2160.82it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1925.19it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1696.54it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2583.36it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1520.10it/s]
+  Temps moyen: 30.0s | Fidélité: 100.00% | Pertinence: 60.00%
+
+--- chunk_size=1024, k=3, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1754.65it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2765.88it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1684.83it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2663.62it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 3987.31it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2762.75it/s]
+  Temps moyen: 19.8s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=1024, k=3, temp=0.7 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1887.91it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2590.75it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2318.87it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1409.25it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2300.57it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1857.59it/s]
+  Temps moyen: 14.1s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=1024, k=5, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2091.04it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 3112.35it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1897.32it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 3003.70it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2192.89it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2057.78it/s]
+  Temps moyen: 32.0s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=1024, k=5, temp=0.7 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1737.92it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2394.42it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1650.44it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1898.87it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1827.99it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1709.64it/s]
+  Temps moyen: 22.7s | Fidélité: 100.00% | Pertinence: 60.00%
+
+--- chunk_size=1024, k=8, temp=0.1 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1791.83it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2229.35it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 7508.97it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1590.21it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 3088.43it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1719.89it/s]
+  Temps moyen: 44.6s | Fidélité: 100.00% | Pertinence: 100.00%
+
+--- chunk_size=1024, k=8, temp=0.7 ---
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1753.39it/s]
+[OK] 38 documents charges depuis ./data/benchmark_temp
+[OK] Base vectorielle FAISS initialisee: ./data/benchmark_temp
+[WARN] Tous les documents existent deja
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2404.96it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1458.65it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1774.34it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1746.08it/s]
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1907.87it/s]
+  Temps moyen: 27.6s | Fidélité: 100.00% | Pertinence: 60.00%
+
+======================================================================
+BENCHMARK TERMINE
+Resultats sauvegardes dans data/benchmark_hyperparams.json
+======================================================================

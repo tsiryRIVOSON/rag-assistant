@@ -1,179 +1,198 @@
-# src/retrieval/vector_store.py
-import chromadb
-from chromadb.config import Settings
-import numpy as np
-from typing import List, Dict, Optional
+# src/retrieval/vector_store.py - Remplacé par FAISS (stable)
 import os
-import uuid
+import pickle
+import numpy as np
+import faiss
+from typing import List, Dict, Optional
 
 class VectorStore:
-    """Base vectorielle persistante avec la nouvelle API ChromaDB"""
+    """
+    Base vectorielle avec FAISS (remplace chromadb)
+    - Stable sur Windows
+    - Pas de conflit de bibliothèques natives
+    - Persistance via pickle
+    """
     
-    def __init__(self, collection_name: str = "documents", persist_directory: str = "./data/vector_store"):
-        """
-        Initialise la base vectorielle avec la nouvelle API ChromaDB
-        
-        Args:
-            collection_name: Nom de la collection
-            persist_directory: Dossier de persistance
-        """
-        # Créer le dossier si nécessaire
+    def __init__(self, persist_directory: str = "./data/vector_store_faiss"):
+        self.persist_directory = persist_directory
         os.makedirs(persist_directory, exist_ok=True)
         
-        # Nouvelle API ChromaDB (>= v0.5.0)
-        self.client = chromadb.PersistentClient(
-            path=persist_directory,
-            settings=Settings(
-                anonymized_telemetry=False,  # Désactiver la télémetrie
-                chroma_server_grpc_max_message_length=104857600  # 100MB max
-            )
-        )
+        self.index_path = os.path.join(persist_directory, "index.faiss")
+        self.data_path = os.path.join(persist_directory, "data.pkl")
         
-        # Créer ou récupérer la collection
-        self.collection = self.client.get_or_create_collection(
-            name=collection_name,
-            metadata={"hnsw:space": "cosine"}
-        )
+        # Données
+        self.texts = []
+        self.metadatas = []
+        self.ids = []
+        self.next_id = 0
+        self.dimension = 384  # Dimension des embeddings all-MiniLM-L6-v2
         
-        print(f"✅ Base vectorielle initialisée: {persist_directory}")
+        # Charger si existe
+        self._load()
+        print(f"Base vectorielle FAISS initialisee: {persist_directory}")
     
-    # Dans src/retrieval/vector_store.py - méthode add() modifiée
-    def add(self, embeddings: np.ndarray, texts: List[str], metadata: List[Dict] = None):
-        """Ajoute des documents avec vérification des doublons stricts"""
+    def _load(self):
+        """Charge l'index et les données depuis le disque"""
+        if os.path.exists(self.index_path) and os.path.exists(self.data_path):
+            try:
+                self.index = faiss.read_index(self.index_path)
+                with open(self.data_path, 'rb') as f:
+                    data = pickle.load(f)
+                self.texts = data['texts']
+                self.metadatas = data['metadatas']
+                self.ids = data['ids']
+                self.next_id = data['next_id']
+                print(f"{len(self.texts)} documents charges depuis {self.persist_directory}")
+            except Exception as e:
+                print(f"Reinitialisation : {e}")
+                self._create_empty()
+        else:
+            self._create_empty()
+    
+    def _create_empty(self):
+        """Cree un index vide"""
+        self.index = faiss.IndexFlatIP(self.dimension)  # IP = Inner Product (cosine si normalisé)
+        self.texts = []
+        self.metadatas = []
+        self.ids = []
+        self.next_id = 0
+    
+    def _save(self):
+        """Sauvegarde l'index et les données"""
+        faiss.write_index(self.index, self.index_path)
+        with open(self.data_path, 'wb') as f:
+            pickle.dump({
+                'texts': self.texts,
+                'metadatas': self.metadatas,
+                'ids': self.ids,
+                'next_id': self.next_id,
+            }, f)
+    
+    def add(self, embeddings: np.ndarray, texts: List[str], metadata: List[Dict] = None) -> bool:
+        """Ajoute des documents (retourne True si ajoute, False si deja present)"""
         if metadata is None:
             metadata = [{} for _ in texts]
-
-        # On récupère le nom du fichier depuis les métadonnées du premier chunk
-        doc_name = metadata[0].get('name', 'Inconnu')
         
-        # Vérification directe dans ChromaDB
-        existing = self.collection.get(where={"name": doc_name})
-        if existing and existing['ids']:
-            print(f"⚠️ Document '{doc_name}' déjà indexé, ignoré")
+        if len(embeddings) == 0:
             return False
-            
-        ids = [str(uuid.uuid4()) for _ in range(len(texts))]
-        self.collection.add(
-            embeddings=embeddings.tolist(),
-            documents=texts,
-            metadatas=metadata,
-            ids=ids
-        )
-        print(f"✅ {len(ids)} chunks ajoutés pour {doc_name}")
+        
+        # Verifier les doublons
+        existing_names = set(m.get('name') for m in self.metadatas if m)
+        new_texts, new_metas, new_vecs = [], [], []
+        for emb, text, meta in zip(embeddings, texts, metadata):
+            if meta.get('name') in existing_names:
+                continue
+            new_texts.append(text)
+            new_metas.append(meta)
+            new_vecs.append(emb)
+        
+        if not new_texts:
+            print(f"Tous les documents existent deja")
+            return False
+        
+        # Normaliser pour cosine similarity
+        vecs = np.array(new_vecs, dtype='float32')
+        faiss.normalize_L2(vecs)
+        
+        # Ajouter a FAISS
+        self.index.add(vecs)
+        
+        # Ajouter aux metadonnees
+        for text, meta in zip(new_texts, new_metas):
+            self.texts.append(text)
+            self.metadatas.append(meta)
+            self.ids.append(str(self.next_id))
+            self.next_id += 1
+        
+        self._save()
+        print(f"{len(new_texts)} chunks ajoutes pour {new_metas[0].get('name', '?')}")
         return True
-
-    def delete_document(self, doc_name: str) -> bool:
-        """Supprime tous les chunks d'un document par son nom"""
-        try:
-            results = self.collection.get(where={"name": doc_name})
-            if results and results['ids']:
-                self.collection.delete(ids=results['ids'])
-                return True
-        except Exception as e:
-            print(f"❌ Erreur suppression: {e}")
-        return False
     
     def search(self, query_embedding: np.ndarray, k: int = 5) -> List[Dict]:
-        """Recherche par similarité"""
-        results = self.collection.query(
-            query_embeddings=[query_embedding.tolist()],
-            n_results=k
-        )
+        """Recherche par similarite"""
+        if self.index.ntotal == 0:
+            return []
         
-        # Formater les résultats
-        formatted_results = []
-        if results['documents'] and results['documents'][0]:
-            for doc, dist, meta, doc_id in zip(
-                results['documents'][0],
-                results['distances'][0],
-                results['metadatas'][0],
-                results['ids'][0]
-            ):
-                formatted_results.append({
-                    "text": doc,
-                    "score": 1 - dist,  # Convertir distance en score
-                    "metadata": meta,
-                    "id": doc_id
-                })
+        # Normaliser la requete
+        query = np.array([query_embedding], dtype='float32')
+        faiss.normalize_L2(query)
         
-        return formatted_results
+        # Rechercher
+        k = min(k, self.index.ntotal)
+        scores, indices = self.index.search(query, k)
+        
+        results = []
+        for score, idx in zip(scores[0], indices[0]):
+            if idx < 0:
+                continue
+            results.append({
+                "text": self.texts[idx],
+                "score": float(score),
+                "metadata": self.metadatas[idx],
+                "id": self.ids[idx]
+            })
+        return results
     
-    # src/retrieval/vector_store.py - méthode list_documents() corrigée
     def list_documents(self) -> List[Dict]:
-        """Liste tous les documents dans la collection"""
-        try:
-            results = self.collection.get()
-            docs = []
-            
-            # Si pas de résultats, retourner liste vide
-            if not results['documents']:
-                return docs
-            
-            for doc, meta, doc_id in zip(
-                results['documents'],
-                results['metadatas'],
-                results['ids']
-            ):
-                # ✅ Récupérer le nom depuis les métadonnées, ou utiliser un fallback
-                name = "Document sans nom"
-                if meta and isinstance(meta, dict):
-                    name = meta.get("name", "Document sans nom")
-                    # Si le nom est encore vide ou "unknown", on utilise l'ID
-                    if not name or name == "unknown":
-                        name = f"Document {doc_id[:8]}"
-                
+        """Liste tous les documents (groupe par nom)"""
+        seen = set()
+        docs = []
+        for text, meta, doc_id in zip(self.texts, self.metadatas, self.ids):
+            name = meta.get('name', 'Document sans nom') if meta else 'Document sans nom'
+            if name not in seen:
+                seen.add(name)
                 docs.append({
                     "id": doc_id,
                     "name": name,
-                    "progress": 1.0,  # Toujours 100% car déjà indexé
+                    "progress": 1.0,
                     "chunks": 1,
-                    "text_preview": doc[:100] + "..." if doc else ""
+                    "text_preview": text[:100] + "..." if text else ""
                 })
-            return docs
-        except Exception as e:
-            print(f"⚠️ Erreur lors de la liste des documents: {e}")
-            return []
+        return docs
     
-    def get_document(self, doc_id: str) -> Optional[Dict]:
-        """Récupère un document par ID"""
-        try:
-            results = self.collection.get(ids=[doc_id])
-            if results['documents'] and results['documents'][0]:
-                return {
-                    "id": doc_id,
-                    "text": results['documents'][0],
-                    "metadata": results['metadatas'][0] if results['metadatas'] else {}
-                }
-        except Exception as e:
-            print(f"⚠️ Erreur récupération document {doc_id}: {e}")
-        return None
-    
-    def delete(self, doc_id: str) -> bool:
-        """Supprime un document"""
-        try:
-            self.collection.delete(ids=[doc_id])
-            return True
-        except Exception as e:
-            print(f"⚠️ Erreur suppression {doc_id}: {e}")
+    def delete_document(self, doc_name: str) -> bool:
+        """Supprime tous les chunks d'un document par nom"""
+        if not self.texts:
             return False
+        
+        # Garder ceux qui ne correspondent pas
+        keep_indices = [i for i, m in enumerate(self.metadatas) if m.get('name') != doc_name]
+        
+        if len(keep_indices) == len(self.texts):
+            print(f"Document '{doc_name}' non trouve")
+            return False
+        
+        # Reconstruire
+        new_texts = [self.texts[i] for i in keep_indices]
+        new_metas = [self.metadatas[i] for i in keep_indices]
+        new_ids = [self.ids[i] for i in keep_indices]
+        
+        # Reconstruire l'index
+        self.index = faiss.IndexFlatIP(self.dimension)
+        if new_texts:
+            # Recalculer les embeddings depuis les textes
+            from core.embeddings import EmbeddingGenerator
+            emb = EmbeddingGenerator()
+            vecs = np.array(emb.generate(new_texts, show_progress=False), dtype='float32')
+            faiss.normalize_L2(vecs)
+            self.index.add(vecs)
+        
+        self.texts = new_texts
+        self.metadatas = new_metas
+        self.ids = new_ids
+        
+        self._save()
+        print(f"Document '{doc_name}' supprime")
+        return True
     
     def get_collection_info(self) -> Dict:
-        """Récupère les informations de la collection"""
-        try:
-            count = self.collection.count()
-            return {
-                "name": self.collection.name,
-                "count": count,
-                "metadata": self.collection.metadata
-            }
-        except Exception as e:
-            print(f"⚠️ Erreur info collection: {e}")
-            return {}
+        """Info sur la collection"""
+        return {
+            "name": "faiss",
+            "count": len(self.texts),
+            "dimension": self.dimension,
+        }
     
     def optimize(self):
-        """Optimise la base vectorielle"""
-        try:
-            # Dans la nouvelle API, l'optimisation est automatique
-            print("✅ Base vectorielle optimisée automatiquement")
-        except Exception as e:
-            print(f"⚠️ Erreur optimisation: {e}")
+        """Optimisation (no-op pour FAISS)"""
+        pass

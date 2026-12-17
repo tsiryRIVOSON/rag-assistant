@@ -11,11 +11,13 @@ from ..retrieval.vector_store import VectorStore
 from ..core.embeddings import EmbeddingGenerator
 from ..llm.prompt_templates import PromptTemplates
 from ..llm.guardrails import SecurityGuardrails
+from ..llm.memory import ConversationMemory
 from ..evaluation.ragas_evaluator import RagasEvaluator
 from ..core.cache import QueryCache
 from ..exceptions.custom_exceptions import LLMError, GuardrailViolation
 
 logger = logging.getLogger(__name__)
+
 
 class RAGService:
     """Service principal RAG"""
@@ -27,6 +29,7 @@ class RAGService:
         self.hybrid_search = HybridSearch(self.vector_store)
         self.prompts = PromptTemplates()
         self.guardrails = SecurityGuardrails()
+        self.memory = ConversationMemory(max_messages=10)
         self.evaluator = RagasEvaluator()
         self.cache = QueryCache()
         
@@ -35,32 +38,54 @@ class RAGService:
             "total_latency": 0,
             "hallucination_count": 0,
             "cache_hits": 0,
-            "cache_misses": 0
+            "cache_misses": 0,
+            "blocked_queries": 0,
         }
     
     async def process_query(self, query: str, model: str = None, temperature: float = 0.7, top_k: int = 5) -> dict:
-        """Traite une requête complète"""
         start_time = time.time()
         self.metrics["total_queries"] += 1
         
         try:
-            # 1. Vérification sécurité
-            if self.guardrails.check_prompt_injection(query):
-                raise GuardrailViolation("Tentative d'injection détectée")
+            # ===== GUARDRAILS =====
+            # 1. Vérifier prompt injection et hors-sujet
+            is_valid, reason_type, reason = self.guardrails.validate_input(query)
+            if not is_valid:
+                self.metrics["blocked_queries"] += 1
+                return {
+                    "answer": f"Requête bloquée ({reason_type}) : {reason}",
+                    "sources": [],
+                    "metrics": {"faithfulness": 0, "relevance": 0, "hallucination": 0},
+                    "latency": time.time() - start_time,
+                    "blocked": True,
+                    "block_reason": f"{reason_type}: {reason}"
+                }
             
-            # 2. Vérification cache
-            cached = self.cache.get(query)
-            if cached:
-                self.metrics["cache_hits"] += 1
-                cached["latency"] = time.time() - start_time
-                return cached
+            # 2. Vérifier données sensibles
+            has_sensitive, types = self.guardrails.check_sensitive_data(query)
+            if has_sensitive:
+                self.metrics["blocked_queries"] += 1
+                return {
+                    "answer": f"Données sensibles détectées : {', '.join(types)}. Requête bloquée par sécurité.",
+                    "sources": [],
+                    "metrics": {"faithfulness": 0, "relevance": 0, "hallucination": 0},
+                    "latency": time.time() - start_time,
+                    "blocked": True,
+                    "block_reason": f"sensitive_data: {', '.join(types)}"
+                }
             
-            self.metrics["cache_misses"] += 1
+            # ===== MÉMOIRE =====
+            # Ajouter la question à l'historique
+            self.memory.add_user_message(query)
             
-            # 3. Génération embedding
+            # Récupérer l'historique pour le contexte
+            history_context = self.memory.get_context_for_llm(last_n=4)
+            
+            # ===== RAG =====
+            # 1. Génération embedding
             query_embedding = await asyncio.to_thread(self.embedder.generate_single, query)
             
-            # 4. Recherche hybride
+            # 2. Recherche hybride
             context = await asyncio.to_thread(
                 self.hybrid_search.search,
                 query,
@@ -68,23 +93,28 @@ class RAGService:
                 top_k
             )
             
-            # 5. Extraction contexte
+            # 3. Extraction contexte
             context_texts = [doc["text"] for doc in context]
             
-            # 6. Génération réponse
-            template = self.prompts.get_template("rag")
+            # 4. Génération réponse (avec historique intégré au prompt)
+            template = self.prompts.get_template("rag").copy()
+            
+            # ✅ Intégrer l'historique dans le prompt user
+            if history_context:
+                template["user"] = history_context + "\n\n" + template["user"]
+            
             response = await asyncio.to_thread(
                 self.ollama.generate,
                 query,
                 context_texts,
-                template
+                template,
+                temperature=temperature
             )
             
-            # 7. Vérification sensitive
-            if self.guardrails.check_sensitive_data(response):
-                response = self.guardrails.sanitize_response(response)
+            # 5. Ajouter la réponse à la mémoire
+            self.memory.add_assistant_message(response, sources=context)
             
-            # 8. Évaluation
+            # 6. Évaluation
             evaluation = await asyncio.to_thread(
                 self.evaluator.evaluate,
                 query,
@@ -92,29 +122,29 @@ class RAGService:
                 context_texts
             )
             
-            # 9. Tracking hallucinations
-            if evaluation["hallucination"] > 0.2:
-                self.metrics["hallucination_count"] += 1
-            
-            # 10. Construction résultat
+            # 7. Construction résultat
             result = {
                 "answer": response,
                 "sources": context,
                 "metrics": evaluation,
                 "latency": time.time() - start_time,
                 "model": model or self.ollama.model_name,
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
+                "blocked": False,
             }
-            
-            # 11. Mise en cache
-            self.cache.set(query, result)
-            
-            # 12. Logging performance
-            self.metrics["total_latency"] += result["latency"]
-            logger.info(f"Query processed in {result['latency']:.2f}s - Hallucination: {evaluation['hallucination']:.2%}")
             
             return result
             
+        except GuardrailViolation as e:
+            self.metrics["blocked_queries"] += 1
+            return {
+                "answer": str(e),
+                "sources": [],
+                "metrics": {"faithfulness": 0, "relevance": 0, "hallucination": 0},
+                "latency": time.time() - start_time,
+                "blocked": True,
+                "block_reason": str(e)
+            }
         except Exception as e:
             logger.error(f"Erreur traitement query: {e}")
             raise LLMError(f"Erreur traitement: {e}")
@@ -123,7 +153,7 @@ class RAGService:
         """Change le modèle LLM"""
         try:
             self.ollama.change_model(model_name)
-            self.cache = QueryCache()  # Vider cache
+            self.cache = QueryCache()
             logger.info(f"Modèle changé vers {model_name}")
         except Exception as e:
             raise LLMError(f"Erreur changement modèle: {e}", model_name)
@@ -134,18 +164,23 @@ class RAGService:
     
     async def get_metrics(self) -> dict:
         """Récupère les métriques"""
-        avg_latency = self.metrics["total_latency"] / self.metrics["total_queries"] if self.metrics["total_queries"] > 0 else 0
+        total = self.metrics["total_queries"]
+        avg_latency = self.metrics["total_latency"] / total if total > 0 else 0
         
         return {
             **self.metrics,
             "avg_latency": avg_latency,
-            "cache_hit_rate": self.metrics["cache_hits"] / (self.metrics["cache_hits"] + self.metrics["cache_misses"]) if (self.metrics["cache_hits"] + self.metrics["cache_misses"]) > 0 else 0,
-            "hallucination_rate": self.metrics["hallucination_count"] / self.metrics["total_queries"] if self.metrics["total_queries"] > 0 else 0
+            "cache_hit_rate": (
+                self.metrics["cache_hits"] / (self.metrics["cache_hits"] + self.metrics["cache_misses"])
+                if (self.metrics["cache_hits"] + self.metrics["cache_misses"]) > 0 else 0
+            ),
+            "hallucination_rate": (
+                self.metrics["hallucination_count"] / total if total > 0 else 0
+            )
         }
     
     async def evaluate_response(self, query: str, response: str) -> dict:
         """Évalue une réponse spécifique"""
-        # Récupérer le contexte
         query_embedding = await asyncio.to_thread(self.embedder.generate_single, query)
         context = await asyncio.to_thread(
             self.hybrid_search.search,
@@ -154,7 +189,6 @@ class RAGService:
             5
         )
         
-        # Évaluer
         evaluation = await asyncio.to_thread(
             self.evaluator.evaluate,
             query,
@@ -163,3 +197,8 @@ class RAGService:
         )
         
         return evaluation
+    
+    def clear_memory(self):
+        """Efface l'historique de la conversation"""
+        self.memory.clear()
+        logger.info("Mémoire conversationnelle effacée")

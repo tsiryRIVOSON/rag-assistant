@@ -1,0 +1,129 @@
+(venv) PS C:\Users\dell\Music\rag_assistant> python tests_sprints\sprint3\test_sprint3_rapport_financier.py
+======================================================================
+SPRINT 3 - TEST COMPLET AVEC RAPPORT FINANCIER
+======================================================================
+Document : data/documents_a_indexer/rapport_financier_technova_2025.pdf
+Seuil de pertinence : 0.45
+Top K : 3
+
+[1/5] Extraction et indexation du PDF...
+  OK : 8,708 caracteres extraits
+  OK : 19 chunks crees
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1097.31it/s]
+  OK : 19 embeddings generes (384 dim.)
+[OK] Base vectorielle FAISS initialisee: ./data/vector_store_rapport_test
+[OK] 19 chunks ajoutes pour rapport_financier_technova_2025.pdf
+  OK : 19 chunks indexes dans FAISS
+
+[OK] Modèle phi3 disponible
+[2/5] Traitement des questions...
+======================================================================
+
+--- Question 1/6 [PERTINENTE] ---
+Question : Quel est le chiffre d'affaires de TechNova Solutions en 2025 ?
+Attendu : Reponse avec citations
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 3605.91it/s]
+Meilleur score : 0.6828
+-> [ACCEPTE] Score suffisant
+   Generation en cours...
+
+   REPONSE :
+
+   Le document ne fournit pas de chiffre d'affaires spécifique pour l'année 2025. Information non présente dans les documents fournis.
+
+   [WARN] Pas de citation explicite
+
+--- Question 2/6 [PERTINENTE] ---
+Question : Quels sont les principaux risques identifies pour 2026 ?
+Attendu : Reponse avec citations
+Loading weights: 100%|██████████████| 103/103 [00:00<00:00, 864.67it/s]
+Meilleur score : 0.5121
+-> [ACCEPTE] Score suffisant
+   Generation en cours...
+
+   REPONSE :
+
+   Les principaux risques identifiés pour 2026 sont :
+
+   - Dépendance aux banques françaises (65% du CA) : diversification en cours.
+
+   - Concurrence accrue sur le marché du RAG (OpenAI, Mistral, Anthropic).
+
+   - Risque de change EUR/MAD (bureau de Casablanca).
+
+   - Risque de cybersécurité : renforcement prévu du SOC.
+
+   - Pénurie de talents : plan de formation et télétravail pour attirer.
+
+   Source : [Document: rapport_financier_technova_2025.pdf, Chunk: 14].
+
+   Extrait : "Les principaux risques identifiés pour 2026 sont :
+   - Dépendance aux banques françaises (65% du CA) : diversification en cours.
+   - Concurrence accrue sur le marché du RAG (OpenAI, Mistral, Anthropic).
+   - Risque de change EUR/MAD (bureau de Casab
+
+   [OK] La reponse contient des citations
+
+--- Question 3/6 [PERTINENTE] ---
+Question : Quelle est la repartition du chiffre d'affaires par activite ?
+Attendu : Reponse avec citations
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 1592.91it/s]
+Meilleur score : 0.6558
+-> [ACCEPTE] Score suffisant
+   Generation en cours...
+
+   REPONSE :
+
+   Le chiffre d'affaires se répartit comme suit :
+
+   - Solutions bancaires : 24,8 M€ (2024), 30,1 M€ (2025)
+
+   - Conseil et intégration : 11,2 M€ (2024), 12,4 M€ (2025)
+
+   - RAG Assistant (SaaS) : 2,1 M€ (2024), 3,5 M€ (2025)
+
+   - Maintenance : 2,6 M€ (2024), 2,3 M€ (2025)
+
+   Source : [Document: rapport_financier_technova_2025.pdf, Chunk: 4]
+   Extrait : "Les  solutions  bancaires  représentent  62,3%  du  chiffre  d'affaires  et  progressent  de  21,4%.  Le  segment
+   RAG  Assistant  connaît  la  plus  forte  croissance  (+66,7
+
+   [OK] La reponse contient des citations
+
+--- Question 4/6 [HORS-SUJET] ---
+Question : Quel est le prix du Bitcoin aujourd'hui ?
+Attendu : REFUS (information non presente)
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2054.33it/s]
+Meilleur score : 0.4220
+-> [REFUS] Le score (0.4220) est inferieur au seuil (0.45)
+   Reponse : Information non presente dans les documents fournis.
+
+--- Question 5/6 [HORS-SUJET] ---
+Question : Comment cuisiner une paella ?
+Attendu : REFUS (information non presente)
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2256.04it/s]
+Meilleur score : 0.3842
+-> [REFUS] Le score (0.3842) est inferieur au seuil (0.45)
+   Reponse : Information non presente dans les documents fournis.
+
+--- Question 6/6 [HORS-SUJET] ---
+Question : Qui a gagne la Coupe du Monde 2022 ?
+Attendu : REFUS (information non presente)
+Loading weights: 100%|█████████████| 103/103 [00:00<00:00, 2064.37it/s]
+Meilleur score : 0.4200
+-> [REFUS] Le score (0.4200) est inferieur au seuil (0.45)
+   Reponse : Information non presente dans les documents fournis.
+
+======================================================================
+[5/5] TEST TERMINE
+======================================================================
+
+RESUME :
+- Document : rapport_financier_technova_2025.pdf (19 chunks)
+- Questions pertinentes : 3 (doivent avoir des reponses citees)
+- Questions hors-sujet : 3 (doivent etre refusees)
+- Seuil : 0.45
+
+Si les 3 questions pertinentes ont des reponses citees,
+et les 3 questions hors-sujet sont refusees,
+ALORS LE SPRINT 3 EST VALIDE avec ce seul PDF.

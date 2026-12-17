@@ -1,0 +1,10 @@
+(venv) PS C:\Users\dell\Music\rag_assistant> python tests_sprints\sprint6\cleanup.py
+Nettoyage...
+  [OK] Supprime : backup_emojis
+  [OK] Supprime : src_backup_emojis
+  [OK] Supprime : check_base.py
+  [OK] Supprime : check_benchmark.py
+  [OK] Supprime : index_rapport.py
+
+Nettoyage termine.
+(venv) PS C:\Users\dell\Music\rag_assistant>

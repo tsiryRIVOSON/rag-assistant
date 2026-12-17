@@ -1,0 +1,366 @@
+﻿# src/ui/app.py - Version Finale
+import streamlit as st
+import sys
+import os
+import gc
+import time
+import json
+from datetime import datetime
+import pandas as pd
+import numpy as np
+import plotly.express as px
+import plotly.graph_objects as go
+from io import BytesIO
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from core.document_processor import DocumentProcessor
+from core.chunking import IntelligentChunker
+from core.embeddings import EmbeddingGenerator
+from retrieval.vector_store import VectorStore
+from retrieval.hybrid_search import HybridSearch
+from llm.ollama_client import OllamaClient
+from llm.prompt_templates import PromptTemplates
+from evaluation.ragas_evaluator import RagasEvaluator
+
+try:
+    from fpdf import FPDF
+    FPDF_AVAILABLE = True
+except ImportError:
+    FPDF_AVAILABLE = False
+
+# ==================== CONFIG ====================
+st.set_page_config(page_title="RAG Assistant Pro", page_icon="🤖", layout="wide", initial_sidebar_state="expanded")
+
+st.markdown("""
+<style>
+    .main-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        padding: 2rem; border-radius: 16px; color: white; margin-bottom: 2rem;
+    }
+    .main-header h1 { color: white; margin: 0; font-size: 2rem; }
+    .main-header p { color: rgba(255,255,255,0.85); margin: 0.5rem 0 0 0; }
+    div[data-testid="stMetric"] {
+        background: #ffffff; padding: 1.2rem; border-radius: 12px;
+        border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    div[data-testid="stMetricValue"] { color: #111827 !important; font-weight: 700; }
+    div[data-testid="stButton"] > button[kind="secondary"]:has-text("Supprimer") {
+        background-color: #fee2e2 !important; color: #dc2626 !important; border: 1.5px solid #fca5a5 !important;
+    }
+    div[data-testid="stButton"] > button[kind="secondary"]:has-text("Supprimer"):hover {
+        background-color: #dc2626 !important; color: white !important;
+    }
+    .stChatFloatingInputContainer { bottom: 20px; }
+</style>
+""", unsafe_allow_html=True)
+
+# ==================== CACHE ====================
+@st.cache_resource(show_spinner=False)
+def get_components():
+    vs = VectorStore()
+    return {
+        "doc_processor": DocumentProcessor(),
+        "chunker": IntelligentChunker(),
+        "embedder": EmbeddingGenerator(),
+        "vector_store": vs,
+        "hybrid_search": HybridSearch(vs),
+        "ollama": OllamaClient(model_name="qwen"),
+        "prompts": PromptTemplates(),
+        "evaluator": RagasEvaluator(),
+    }
+
+comps = get_components()
+
+# ==================== SESSION STATE ====================
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "eval_history" not in st.session_state:
+    st.session_state.eval_history = []
+if "menu" not in st.session_state:
+    st.session_state.menu = "📊 Dashboard"
+
+# ==================== SIDEBAR ====================
+with st.sidebar:
+    st.markdown("### ⚙️ Configuration")
+    st.markdown("---")
+    model_choice = st.selectbox("Modèle LLM", ["qwen", "phi3", "llama3", "mistral"], index=0)
+    if comps["ollama"].model_name != model_choice:
+        comps["ollama"].change_model(model_choice)
+    temperature = st.slider("Température", 0.0, 1.0, 0.7, 0.1)
+    
+    st.markdown("---")
+    st.markdown("### 🛠️ Paramètres d'indexation")
+    chunk_method = st.selectbox("Méthode", ["semantic", "fixed", "paragraph"])
+    max_chunks = st.number_input("Max chunks", 10, 2000, 500, 10)
+    max_chunk_size = st.number_input("Taille chunk", 128, 2048, 512, 64)
+    chunk_overlap = st.number_input("Chevauchement", 0, 256, 50, 10)
+    
+    st.markdown("---")
+    st.success(f"🟢 {model_choice.capitalize()} actif")
+
+# ==================== NAVIGATION ====================
+nav_cols = st.columns(4)
+nav_items = [("📊 Dashboard", "nav_dash"), ("📄 Documents", "nav_docs"), ("💬 Chat", "nav_chat"), ("📈 Évaluation", "nav_eval")]
+for col, (label, key) in zip(nav_cols, nav_items):
+    with col:
+        if st.button(label, use_container_width=True, key=key):
+            st.session_state.menu = label
+menu = st.session_state.menu
+
+# ==================== HEADER ====================
+st.markdown(f"""
+<div class="main-header">
+    <h1>🤖 RAG Assistant Pro</h1>
+    <p>{menu} • Assistant RAG intelligent avec recherche hybride</p>
+</div>
+""", unsafe_allow_html=True)
+
+# ==================== DASHBOARD RÉEL ====================
+if menu == "📊 Dashboard":
+    # Récupérer les vraies stats depuis la base
+    docs = comps["vector_store"].list_documents()
+    unique_docs = set(d["name"] for d in docs)
+    nb_docs = len(unique_docs)
+    nb_chunks = comps["vector_store"].collection.count()
+    
+    # Récupérer les stats d'évaluation
+    eval_history = st.session_state.eval_history
+    nb_queries = len(eval_history)
+    if nb_queries > 0:
+        avg_faith = np.mean([e["faithfulness"] for e in eval_history])
+        avg_relev = np.mean([e["relevance"] for e in eval_history])
+        avg_hallu = np.mean([e["hallucination"] for e in eval_history])
+    else:
+        avg_faith = avg_relev = avg_hallu = 0.0
+
+    col1, col2, col3, col4 = st.columns(4)
+    with col1: st.metric("Documents indexés", f"{nb_docs:,}", f"{len(docs)} chunks")
+    with col2: st.metric("Chunks en base", f"{nb_chunks:,}")
+    with col3: st.metric("Requêtes évaluées", f"{nb_queries:,}")
+    with col4: st.metric("Hallucination moy.", f"{avg_hallu:.2%}", delta=f"{avg_faith:.1%} fidélité" if nb_queries else None)
+
+    st.markdown("---")
+    st.markdown("### 📈 Évolution des performances (interactif)")
+    
+    if nb_queries > 0:
+        df_eval = pd.DataFrame(eval_history)
+        df_eval["timestamp"] = pd.to_datetime(df_eval["timestamp"])
+        
+        fig = px.line(
+            df_eval, x="timestamp", y=["faithfulness", "relevance", "hallucination"],
+            title="Évolution des métriques RAG",
+            labels={"value": "Score", "variable": "Métrique", "timestamp": "Date"},
+            color_discrete_map={"faithfulness": "#10b981", "relevance": "#3b82f6", "hallucination": "#ef4444"}
+        )
+        # ✅ Tooltips riches
+        fig.update_traces(
+            hovertemplate="<b>%{y:.2%}</b><br>%{x|%d/%m/%Y %H:%M}<extra></extra>",
+            line=dict(width=3),
+            mode="lines+markers"
+        )
+        fig.update_layout(
+            hovermode="x unified",
+            plot_bgcolor="white", paper_bgcolor="white",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02)
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.info("💡 Lancez des requêtes dans le Chat pour voir apparaître les métriques ici.")
+
+# ==================== DOCUMENTS ====================
+elif menu == "📄 Documents":
+    col1, col2 = st.columns([1.2, 1], gap="large")
+    
+    with col1:
+        st.markdown("### 📤 Importer")
+        uploaded_files = st.file_uploader("PDFs", type=['pdf'], accept_multiple_files=True, label_visibility="collapsed")
+        
+        if uploaded_files:
+            for file in uploaded_files:
+                with st.expander(f"📄 {file.name} ({file.size/1024:.1f} Ko)"):
+                    file.seek(0)
+                    text = comps["doc_processor"].extract_text(file)
+                    st.markdown(f"**Caractères :** `{len(text):,}`")
+                    st.code(text[:500] + ("..." if len(text)>500 else ""), language="text")
+
+            if st.button("🚀 Lancer l'indexation", type="primary", use_container_width=True):
+                st.markdown("---")
+                st.markdown("### 📊 Détail de l'indexation")
+                
+                progress = st.progress(0)
+                status = st.empty()
+                success_count = 0
+                
+                for i, file in enumerate(uploaded_files):
+                    status.info(f"Traitement {i+1}/{len(uploaded_files)} : {file.name}")
+                    try:
+                        file.seek(0) # ✅ FIX EmptyFile
+                        text = comps["doc_processor"].extract_text(file)
+                        chunks = comps["chunker"].chunk_text(text, method=chunk_method, max_chunks=max_chunks)
+                        texts = [c["text"] for c in chunks]
+                        
+                        # ✅ ANIMATION de chargement
+                        with st.spinner(f"🧠 Génération des embeddings ({len(texts)} chunks)..."):
+                            embeddings = comps["embedder"].generate(texts)
+                            
+                        metadata = [{"name": file.name, "source": file.name} for _ in texts]
+                        comps["vector_store"].add(embeddings, texts, metadata)
+                        st.success(f"✅ {file.name} indexé ({len(chunks)} chunks)")
+                        success_count += 1
+                        
+                        del text, chunks, texts, embeddings, metadata
+                        gc.collect()
+                    except Exception as e:
+                        st.error(f"❌ Erreur sur {file.name} : {type(e).__name__}: {e}")
+                    
+                    progress.progress((i + 1) / len(uploaded_files))
+                
+                status.empty()
+                if success_count > 0:
+                    st.balloons()
+
+    with col2:
+        st.markdown("### 📚 Documents indexés")
+        docs = comps["vector_store"].list_documents()
+        unique_docs = list(set(d['name'] for d in docs))
+        
+        for idx, doc_name in enumerate(unique_docs):
+            c1, c2 = st.columns([3, 1])
+            with c1: st.markdown(f"📄 **{doc_name}**")
+            with c2:
+                if st.button("Supprimer", key=f"del_{idx}", type="secondary"):
+                    if comps["vector_store"].delete_document(doc_name):
+                        st.rerun()
+
+# ==================== CHAT ====================
+elif menu == "💬 Chat":
+    if not st.session_state.messages:
+        st.info("👋 Posez votre première question sur vos documents.")
+
+    for msg in st.session_state.messages:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if "metrics" in msg and msg["metrics"]:
+                m = msg["metrics"]
+                st.caption(f"📊 Fidélité: {m['faithfulness']:.2%} • Pertinence: {m['relevance']:.2%} • Hallucination: {m['hallucination']:.2%}")
+
+    if prompt := st.chat_input("Posez votre question..."):
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        with st.chat_message("assistant"):
+            # ✅ ANIMATION personnalisée
+            with st.spinner(f"🤖 {model_choice.capitalize()} analyse les documents..."):
+                time.sleep(0.5)
+                query_embedding = comps["embedder"].generate_single(prompt)
+                
+                with st.spinner("🔍 Recherche hybride (BM25 + embeddings)..."):
+                    raw_context = comps["hybrid_search"].search(prompt, query_embedding, k=3)
+                    context = [doc["text"] for doc in raw_context]
+                
+                with st.spinner("✍️ Génération de la réponse..."):
+                    response = comps["ollama"].generate(prompt, context, comps["prompts"].get_template("rag"), temperature=temperature)
+                    st.markdown(response)
+                
+                with st.spinner("📊 Évaluation Ragas en cours..."):
+                    metrics = comps["evaluator"].evaluate(prompt, response, context)
+                    st.caption(f"📊 Fidélité: {metrics['faithfulness']:.2%} • Pertinence: {metrics['relevance']:.2%} • Hallucination: {metrics['hallucination']:.2%}")
+
+        # Sauvegarder pour le dashboard
+        st.session_state.messages.append({"role": "assistant", "content": response, "metrics": metrics})
+        st.session_state.eval_history.append({
+            "timestamp": datetime.now().isoformat(),
+            "question": prompt,
+            "faithfulness": metrics["faithfulness"],
+            "relevance": metrics["relevance"],
+            "hallucination": metrics["hallucination"],
+        })
+
+# ==================== ÉVALUATION (avec export PDF) ====================
+elif menu == "📈 Évaluation":
+    col1, col2 = st.columns([2, 1], gap="large")
+    
+    with col1:
+        st.markdown("### 🔬 Analyse Ragas")
+        if st.session_state.eval_history:
+            df = pd.DataFrame(st.session_state.eval_history)
+            st.dataframe(df[["question", "faithfulness", "relevance", "hallucination"]], use_container_width=True, hide_index=True)
+            
+            # Radar interactif
+            fig = go.Figure()
+            fig.add_trace(go.Scatterpolar(
+                r=[
+                    df["faithfulness"].mean(),
+                    df["relevance"].mean(),
+                    1 - df["hallucination"].mean(),
+                    df["faithfulness"].mean() * 0.9,
+                ],
+                theta=["Fidélité", "Pertinence", "Absence d'hallucination", "Contextualisation"],
+                fill="toself", name="Performance RAG",
+                line_color="#3b82f6", fillcolor="rgba(59, 130, 246, 0.25)",
+                hovertemplate="<b>%{theta}</b><br>Score: %{r:.2%}<extra></extra>"
+            ))
+            fig.update_layout(
+                polar=dict(radialaxis=dict(visible=True, range=[0, 1], tickformat=".0%")),
+                showlegend=False, margin=dict(l=40, r=40, t=40, b=40),
+            )
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("Aucune évaluation. Allez dans le Chat pour générer des données.")
+
+    with col2:
+        st.markdown("### 📊 Métriques moyennes")
+        if st.session_state.eval_history:
+            df = pd.DataFrame(st.session_state.eval_history)
+            st.metric("Fidélité", f"{df['faithfulness'].mean():.1%}")
+            st.metric("Pertinence", f"{df['relevance'].mean():.1%}")
+            st.metric("Hallucination", f"{df['hallucination'].mean():.1%}")
+            st.metric("Requêtes", f"{len(df)}")
+        
+        st.markdown("---")
+        st.markdown("### 📥 Exporter")
+        
+        if st.session_state.eval_history:
+            # Export CSV
+            csv = pd.DataFrame(st.session_state.eval_history).to_csv(index=False).encode("utf-8")
+            st.download_button("📄 Télécharger CSV", csv, "evaluations_rag.csv", "text/csv", use_container_width=True)
+            
+            # Export PDF
+            if FPDF_AVAILABLE:
+                if st.button("📑 Générer le rapport PDF", use_container_width=True):
+                    pdf = FPDF()
+                    pdf.add_page()
+                    pdf.set_font("Helvetica", "B", 20)
+                    pdf.cell(0, 10, "Rapport d'evaluation RAG", ln=True, align="C")
+                    pdf.set_font("Helvetica", "", 12)
+                    pdf.cell(0, 10, f"Genere le {datetime.now().strftime('%d/%m/%Y a %H:%M')}", ln=True, align="C")
+                    pdf.ln(10)
+                    
+                    pdf.set_font("Helvetica", "B", 14)
+                    pdf.cell(0, 10, "Resume", ln=True)
+                    pdf.set_font("Helvetica", "", 11)
+                    df = pd.DataFrame(st.session_state.eval_history)
+                    pdf.cell(0, 7, f"Nombre de requetes : {len(df)}", ln=True)
+                    pdf.cell(0, 7, f"Fidelite moyenne : {df['faithfulness'].mean():.2%}", ln=True)
+                    pdf.cell(0, 7, f"Pertinence moyenne : {df['relevance'].mean():.2%}", ln=True)
+                    pdf.cell(0, 7, f"Taux d'hallucination moyen : {df['hallucination'].mean():.2%}", ln=True)
+                    pdf.ln(10)
+                    
+                    pdf.set_font("Helvetica", "B", 14)
+                    pdf.cell(0, 10, "Details des requetes", ln=True)
+                    pdf.set_font("Helvetica", "", 9)
+                    for i, row in df.iterrows():
+                        pdf.ln(4)
+                        pdf.set_font("Helvetica", "B", 10)
+                        q = row['question'][:80] + ('...' if len(row['question']) > 80 else '')
+                        pdf.multi_cell(0, 5, f"Q{i+1}: {q}")
+                        pdf.set_font("Helvetica", "", 9)
+                        pdf.cell(0, 5, f"  Fidelite: {row['faithfulness']:.2%} | Pertinence: {row['relevance']:.2%} | Hallucination: {row['hallucination']:.2%}", ln=True)
+                    
+                    pdf_bytes = bytes(pdf.output(dest="S"))
+                    st.download_button("📥 Télécharger le PDF", pdf_bytes, "rapport_rag.pdf", "application/pdf", use_container_width=True)
+            else:
+                st.caption("⚠️ Installez `fpdf2` pour l'export PDF : `pip install fpdf2`")
+

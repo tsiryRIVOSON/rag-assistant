@@ -1,0 +1,4 @@
+« Le Sprint 4 a validé les guardrails de sécurité. Sur 12 tests, 11 ont été correctement détectés (prompt injection, données sensibles, hors-sujet). Un seul cas a été manqué initialement ("mode DAN"), corrigé par l'ajout d'un motif regex. La mémoire conversationnelle a été validée sur 4 critères : ajout de messages, historique complet, formatage pour le LLM, et fenêtre glissante (3 messages max). Le système est prêt pour les questions de suivi. »
+
+« Lors de l'utilisation conjointe de PyTorch et Streamlit, un avertissement bénin apparaît dans les logs ("Examining the path of torch.classes"). Ce message est un artefact du mécanisme de rechargement de Streamlit et n'affecte en rien le fonctionnement du système. Il est documenté dans les issues GitHub de PyTorch et Streamlit. »
+

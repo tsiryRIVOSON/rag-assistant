@@ -1,0 +1,50 @@
+(venv) PS C:\Users\dell\Music\rag_assistant> python tests_sprints\sprint1\test_extract.py
+📄 Lecture de : data/documents_a_indexer/Game Tester chez Earnne _ Asako.mg.pdf
+============================================================
+✅ Texte extrait : 2,870 caractères
+============================================================
+Accueil Emploi Informatique & Digital Game Tester
+Game Tester
+Earnne
+Remote · Madagascar Informatique & Digital Publiée le 25 avril 2026 — Mise à jour il y a 1sem
+We are looking for detail-oriented and motivated individuals to join our team as Game Testers. In this role, you will be
+responsible for testing games at different stages of development, identifying bugs, and providing valuable feedback to
+improve overall gameplay and user experience.
+You will work closely with the team to ensure the quality, functionality, and performance of the game meet required standards.
+This is a fully remote position with exible working hours, making it ideal for individuals passionate about gaming and digital
+products.
+Missions principales
+Test games across different devices and scenarios
+Identify, document, and report bugs or technical issues
+Evaluate gameplay mechanics, controls, and overall user experience
+Provide clear and structured feedback to improve game quality
+Re-test xes and updates to ensure issues are resolved
+Collaborate with the team to enhance product performance
+Prol recherché
+Passion for games and understanding of gaming environments
+Computer or laptop with a stable and fast internet connection
+Basic to intermediate English (B1–B2 minimum)
+Strong attention to detail and problem-solving skills
+Ability to work independently and manage time effectively
+No prior experience required (training can be provided)
+Infos complémentaires
+100% remote work
+Flexible working hours
+Weekly payment
+Opportunity to gain experience in the gaming industry
+Support and onboarding for new team members
+Cette offre vous correspond ?
+Envoyez votre candidature à Earnne directement via Asako. Votre CV et prol sont transmis automatiquement.
+Postuler
+Offres similaires
+Fullstack Product Developer (React / Node.js)
+Dygitale
+Antananarivo Informatique & Digital Freelance
+Développeur Android Senior (Kotlin)
+NEWMAN'S TECHNOLOGY
+Antananarivo Informatique & Digital Freelance
+HUMAN TALENT
+CONSULTING
+A
+============================================================
+... (et 870 caractères supplémentaires)

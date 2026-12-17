@@ -1,0 +1,234 @@
+﻿question,ground_truth,response,faithfulness,relevance,hallucination,context_precision
+Quel est le chiffre d'affaires de TechNova Solutions en 2025 ?,"48,3 millions d'euros","
+Chiffre d'affaires : 58 M€ (Source : Page 1 - ConfidentielTechNova Solutions - Rapport Financier Annuel 2025)",1.0,1.0,0.0,0.5
+Quel est le chiffre d'affaires de TechNova Solutions en 2024 ?,"40,7 millions d'euros","Chiffre d'affaires en 2024 : 40 M€
+
+Source : TechNova Solutions - Rapport Financier Annuel 2025, Page 2.
+
+Extrait : ""Chiffre d'affaires en 2024 : 40 M€""",1.0,0.0,0.0,0.0
+Quelle est la croissance du chiffre d'affaires entre 2024 et 2025 ?,"+18,7%","
+Le chiffre d'affaires a augmenté de 18,7% entre 2024 et 2025.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 2.
+
+Extrait : ""Le chiffre d'affaires consolidé atteint 48,3 millions d'euros, en hausse de 18,7% par rapport à 2024.""",1.0,1.0,0.0,0.8
+Quel est le résultat net de 2025 ?,"4,5 millions d'euros","
+Résultat net 2025 : 4,5 millions d'euros
+
+Source : [ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 2]
+
+Extrait : ""Le résultat net s'élève à 4,5 millions d'euros, en hausse de 45,2%.""",1.0,1.0,0.0,0.5
+Quel est le résultat net de 2024 ?,"3,1 millions d'euros",Je ne sais pas.,1.0,1.0,0.0,0.5
+Quelle est la hausse du résultat net entre 2024 et 2025 ?,"+45,2%","
+Réponse : 45,2%
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 2.
+
+Extrait : ""Le résultat net s'élève à 4,5 millions d'euros, en hausse de 45,2%.""",1.0,1.0,0.0,1.0
+Quel est l'EBITDA de 2025 ?,"8,1 millions d'euros","
+Information non presente dans les documents fournis.",1.0,0.0,0.0,0.5
+Quel est l'EBITDA de 2024 ?,"6,2 millions d'euros","
+EBITDA 2024 : 6,2 millions d'euros.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, page 7.
+
+Extrait : ""EBITDA : 6,2 M€""",1.0,0.0,0.0,0.5
+Quelle est la marge brute en 2024 ?,62%,"
+Source : Document, page 3.
+
+Extrait : ""Marge brute 62%""",1.0,1.0,0.0,0.5
+Quelle est la marge brute en 2025 ?,64%,"La marge brute en 2025 est de 64%.
+
+Source : Document, page 3.
+
+Extrait : ""Marge brute 62% 64% +2 pts""",1.0,1.0,0.0,0.8
+Quel est l'effectif total de TechNova Solutions en 2025 ?,450 collaborateurs,"
+Effectif total : 520 collaborateurs.
+
+Source : TechNova Solutions - Rapport Financier Annuel 2025, Page 1.
+
+Extrait : ""L'année 2025 a été marquée par une croissance soutenue de l'activité de TechNova Solutions, portée par le développement de nouvelles offres et l'augmentation de l'effectif total).""",1.0,1.0,0.0,1.0
+Quel est l'effectif total de TechNova Solutions en 2024 ?,380 collaborateurs,"
+Je ne sais pas.",1.0,1.0,0.0,0.5
+Quelle est la trésorerie de 2025 ?,"14,2 millions d'euros","La trésorerie de 2025 est de 14,2 millions d'euros.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2curent 2025, page 2.
+
+Extrait : ""La trésorerie atteint 14,2 millions d'euros, renforcée par la levée de fonds.""",1.0,1.0,0.0,0.2
+Quelle est la trésorerie de 2024 ?,"9,4 millions d'euros","Trésorerie 2024 : 9,4 M€
+Source : Page 2 - ConfidentielTechNova Solutions - Rapport Financier Annuel 2025
+Extrait : ""La trésorerie atteint 14,2 millions d'euros, renforcée par la levée de fonds.
+Chiffre d'affaires 2024 : 40 M€
+Source : Page 2 - ConfidentielTechNova Solutions - Rapport Financier Annuel 2025
+Extrait : ""Le chiffre d'affaires progresse de 18,7% pour atteindre 48,3 millions d'euros. Le résultat net s'élève à 4,5
+millions d'euros, en hausse de 45,2%. La trésorerie atteint 14,2 millions d'euros, renforcée par la levée de
+fonds.""",0.5,0.0,0.5,0.2
+Quelle est la répartition du chiffre d'affaires par activité en 2025 ?,"Solutions bancaires : 30,1 M€ (62,3%), Conseil : 12,4 M€ (25,7%), RAG Assistant : 3,5 M€ (7,2%), Maintenance : 2,3 M€ (4,8%)","
+Réponse: En 2025, le chiffre d'affaires est réparti comme suit :
+
+- Solutions bancaires : 30,1 millions d'euros, représentant une croissance de 21,4% par rapport à 2024.
+
+- Conseil et intégration : 12,4 millions d'euros, avec une croissance de 25,7%.
+
+- RAG Assistant (SaaS) : 3,5 millions d'euros, enregistrant une croissance de 66,7%.
+
+- Maintenance : 2,3 millions d'euros, avec une baisse de 11,5%.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 7.
+
+Extrait : ""Activité CA 2024 CA 2025 Part 2025 Croissance
+Solutions bancaires 24,8 M€ 30,1 M€ 62,3% +21,4%",0.0,1.0,1.0,0.8
+Quelle est la part du chiffre d'affaires des solutions bancaires en 2025 ?,"62,3%","
+La part du chiffre d'affaires des solutions bancaires en 2025 est de 62,3%.
+
+Source : Page 2 - ConfidentielTechNova Solutions - Rapport Financier Annuel 2025.
+
+Extrait : ""Solutions bancaires 24,8 M€ 30,1 M€ 62,3% +21,4%"".",1.0,1.0,0.0,1.0
+Quelle est la croissance du segment RAG Assistant ?,"+66,7%","
+Le segment RAG Assistant connaît une croissance de +66,7%. Source : [TechNova Solutions, page 6]. Extrait : ""Le segment RAG Assistant connaît la plus forte croissance (+66,7%), portée par l'intérêt des entreprises pour les solutions bancaires et l'expansion sur le marché marocain.""",1.0,1.0,0.0,0.8
+Quelle est la répartition géographique du chiffre d'affaires en 2025 ?,"France : 31,4 M€ (65%), Maroc : 8,7 M€ (18%), Belgique : 4,3 M€ (8,9%), Suisse : 2,1 M€ (4,3%)","
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 3.
+
+Extrait : ""Zone géographique CA 2025 Part France 31,4 M€ 65,0% Maroc 8,7 M€ 18,0% Belgique 4,3 M€ 8,9% Suisse 2,1 M€ 4,3% Autres 1,8 M€ 3,8% Total 48,3 M€ 100%""",1.0,1.0,0.0,1.0
+Quelle est la part du chiffre d'affaires de la France en 2025 ?,65%,"
+Information non presente dans les documents fournis.",0.0,0.0,1.0,0.7
+Quelle est la croissance du marché marocain ?,+34%,"
+Croissance du marché marocain : +34%",0.7,1.0,0.30000000000000004,0.8
+Quels sont les principaux risques identifiés pour 2026 ?,"Dépendance aux banques françaises, concurrence, risque de change, cybersécurité, pénurie de talents","
+Les principaux risques identifiés pour 2026 sont :
+
+- Dépendance aux banques françaises (65% du CA) : risque de diversification en cours.
+
+- Concurrence accrue sur le marché du RAG (OpenAI, Mistral, Anthropic).
+
+- Risque de change EUR/MAD (bureau de Casablanca).
+
+- Risque lié au développement de nouvelles offres dans le secteur bancaire et à l'expansion sur le marché marocain.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 6.
+
+Extrait : ""Les principaux risques pour 2026 sont :
+- Dépendance aux banques françaises (65% du CA) : diversification en cours.
+- Concurrence accrue sur le marché du RAG (OpenAI, Mistral, Anthropic).
+- Risque de change EUR/MAD (bureau de Casablanca).
+- Risque portée par le",1.0,1.0,0.0,0.7
+Quel est le montant de la levée de fonds réalisée en 2025 ?,8 millions d'euros,Je ne sais pas.,1.0,1.0,0.0,0.5
+Quel est le montant des charges d'exploitation en 2025 ?,"40,2 millions d'euros","40,2 millions d'euros
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, page 3.
+
+Extrait : ""Les charges d'exploitation s'élèvent à 40,2 millions d'euros, en hausse de 12,3% par rapport à 2024.""",1.0,1.0,0.0,1.0
+Quel est le poste de charges le plus important ?,"Salaires et charges (27,8 M€, 69%)","
+Le poste de charges le plus important est la sous-traitance, avec 4,5 millions d'euros en 2025.
+
+Source : Annuel 2025, page 3.
+
+Extrait : ""Les charges d'exploitation s'élèvent à 40,2 millions d'euros, en hausse de 12,3% par rapport à 2024. Leur répartition est la suivante : Salaires et charges 24,1 M€ 27,8 M€ +15,4% Sous-traitance 4,2 M€ 4,5 M€ +7,1% Loyers et charges 2,8 M€ 3,1 M€ +10,7% Informatique 2,1 M€ 2,4 M€ +14,3% Marketing 1,9 M€ 2,2 M€ +15,8% Autres 0,7 M€ 0,2 M€ -71,4% Total 35,8 M€ 40,2 M€ +12",1.0,1.0,0.0,1.0
+Quel est le montant de la masse salariale en 2025 ?,"27,8 millions d'euros","La masse salariale en 2025 s'élève à 27,8 millions d'euros.
+
+Source : Document, page 4.
+
+Extrait : ""La masse salariale s'élève à 27,8 millions d'euros, répartie entre : - Paris (siège) : 18,4 M€ (220 collaborateurs). - Lyon : 6,2 M€ (105 collaborateurs). - Casablanca : 3,2 M€ (25 collaborateurs).""",1.0,1.0,0.0,0.8
+Quel est le salaire moyen brut annuel ?,61 800 euros,"Le salaire moyen brut annuel est de 61 800 euros.
+
+Source : Document, page 4.
+
+Extrait : ""Le salaire moyen brut annuel est de 61 800 euros, en hausse de 3,2% (inflation).""",1.0,1.0,0.0,0.8
+Quel est le montant des investissements en 2025 ?,"3,8 millions d'euros","
+3.8 millions d'euros.
+
+Source : Page 5 - ConfidentielTechNova Solutions - Rapport Financier Annuel 2025.
+
+Extrait : ""Les investissements de l'année s'élèvent à 3,8 millions d'euros : - 2,1 M€ en R&D (RAG Assistant, nouveaux modules bancaires). - 0,9 M€ en informatique (serveurs, licences). - 0,5 M€ en aménagement des bureaux (Casablanca). - 0,3 M€ en véhicules et mobilier.""",1.0,1.0,0.0,0.5
+Quel est le budget R&D en pourcentage du chiffre d'affaires ?,"4,3%","
+Le budget R&D représente 4,3% du chiffre d'affaires.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, page 5.
+
+Extrait : ""Le budget R&D représente 4,3% du chiffre d'affaires.""",1.0,1.0,0.0,0.8
+Combien d'ingénieurs R&D TechNova emploie-t-il ?,35 ingénieurs,"
+35 ingénieurs R&D",0.0,1.0,1.0,0.7
+Quel est le ratio d'endettement en 2025 ?,"0,6x","
+Le ratio d'endettement en 2025 est de 0,6x.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, page 4.
+
+Extrait : ""Le ratio d'endettement atteint 0,6x en 2025.""",1.0,1.0,0.0,0.8
+Quel est le ROE (Return on Equity) en 2025 ?,"24,9%","
+Le ROE (Return on Equity) en 2025 est de 24,9%.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, page 8.2 Glossaire.",1.0,1.0,0.0,0.7
+Quel est le délai de paiement clients en 2025 ?,58 jours,"
+Le délai de paiement clients en 2025 est de 58 jours.
+
+Source : Page 5 - ConfidentielTechNova Solutions - Rapport Financier Annuel 2025.
+
+Extrait : ""Le délai de paiement clients est maîtrisé à 58 jours.""",1.0,1.0,0.0,1.0
+Quels sont les objectifs financiers pour 2026 ?,"CA : 58 M€ (+20%), EBITDA : 10 M€ (+23%), Résultat net : 5,8 M€ (+29%), Effectif : 520 (+15%)","
+Les objectifs financiers pour 2026 sont :
+
+- Chiffre d'affaires : 58 M€ (+20%)
+
+- EBITDA : 10 M€ (+23%)
+
+- Résultat net : 5,8 M€ (+29%)
+
+- Effectif : 520 collaborateurs (+15%)
+
+- Trésorerie : 18 M€ (+27%)
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 6.
+
+Extrait : ""Pour l'exercice 2026, TechNova Solutions vise :
+
+- Chiffre d'affaires : 58 M€ (+20%)
+
+- EBITDA : 10 M€ (+23%)
+
+- Résultat net : 5,8 M€ (+29%)
+
+- Effectif : 520 collaborateurs (+15%)
+
+- Trésorerie : 18 M€ (+27%)""",1.0,1.0,0.0,1.0
+Combien de collaborateurs sont projetés pour 2026 ?,520 collaborateurs,"520 collaborateurs.
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 6.
+Extrait : ""Effectif : 520 collaborateurs (+15%).""",1.0,1.0,0.0,1.0
+Quel est l'objectif de chiffre d'affaires pour 2026 ?,58 millions d'euros,"
+Objectif de chiffre d'affaires pour 2026 : 58 M€ (+20%)
+
+Source : Page 6 - ConfidentielTechNova Solutions - Rapport Financier Annuel 2025",1.0,1.0,0.0,0.8
+Qui est le Président du conseil d'administration ?,Jean Dupont,"Jean Dupont
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, page 7.
+
+Extrait : ""Le conseil d'administration est composé de 7 membres : Jean Dupont (Président, fondateur).""",1.0,1.0,0.0,0.2
+Qui est la Directrice Générale ?,Marie Martin,"Marie Martin est la Directrice Générale.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, page 7.
+
+Extrait : ""Le conseil d'administration est composé de 7 membres :
+- Jean Dupont (Président, fondateur).
+- Marie Martin (Directrice Générale).""",1.0,1.0,0.0,0.5
+Qui est le Directeur Financier ?,Pierre Durand,"Pierre Durand
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 7.
+
+Extrait : ""Pierre Durand (Directeur Financier).""",0.0,1.0,1.0,0.5
+Quelle est la politique de télétravail ?,2 jours par semaine,"
+La politique de télétravail à TechNova Solutions est de permettre aux employés de travailler à domicile pendant deux jours par semaine.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 7.
+
+Extrait : ""Politique de télétravail (2 jours/semaine).""",1.0,1.0,0.0,0.2
+Quelle certification a été obtenue en juin 2025 ?,ISO 27001,"Certification ISO 27001 obtenue en juin 2025.
+
+Source : ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, Page 1.
+
+Extrait : ""Certification ISO 27001 obtenue en juin 2025.""",1.0,1.0,0.0,1.0
+Quel est le nombre total de membres du conseil d'administration ?,7 membres,"
+Le conseil d'administration est composé de 5 membres.
+
+Source : [ConfidentielTechNova Solutions - Rapport Financier Annuel 2025, page 7].
+
+Extrait : ""Le conseil d'administration est composé de 7 membres : Jean Dupont, Marie Martin, Pierre Durand, Sophie Bernard et deux administrateurs indépendants.""
+",0.0,0.0,1.0,0.2

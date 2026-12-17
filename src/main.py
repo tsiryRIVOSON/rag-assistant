@@ -10,9 +10,9 @@ def ensure_ollama():
     try:
         subprocess.run(["ollama", "--version"], 
                       capture_output=True, check=True)
-        print("✅ Ollama déjà installé")
+        print("[OK] Ollama déjà installé")
     except:
-        print("⚙️ Installation d'Ollama...")
+        print("[CFG] Installation d'Ollama...")
         install_ollama()
     
     ensure_model()
@@ -36,7 +36,7 @@ def install_ollama():
         subprocess.run("curl -fsSL https://ollama.ai/install.sh | sh", 
                       shell=True, check=True)
     
-    print("✅ Ollama installé!")
+    print("[OK] Ollama installé!")
 
 def ensure_model(model_name="llama3"):
     """Vérifie et télécharge le modèle"""
@@ -46,15 +46,15 @@ def ensure_model(model_name="llama3"):
                            capture_output=True, text=True)
     
     if model_name not in result.stdout:
-        print(f"📥 Téléchargement de {model_name} (5-10 min)...")
+        print(f"[DL] Téléchargement de {model_name} (5-10 min)...")
         subprocess.run(["ollama", "pull", model_name], check=True)
-        print(f"✅ Modèle {model_name} téléchargé!")
+        print(f"[OK] Modèle {model_name} téléchargé!")
     else:
-        print(f"✅ Modèle {model_name} déjà présent")
+        print(f"[OK] Modèle {model_name} déjà présent")
 
 def main():
     # Démarrage
-    print("🚀 RAG Assistant - Initialisation...")
+    print("[RUN] RAG Assistant - Initialisation...")
     ensure_ollama()
     
     # Lancer l'interface

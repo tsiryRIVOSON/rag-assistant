@@ -1,0 +1,1 @@
+« La phase de nettoyage a permis de supprimer les fichiers temporaires de debug et les anciens backups, tout en conservant l'intégralité du code source (src/), les scripts de test (tests_sprints/), les captures d'écran (captures/) et les données (data/). Le projet est ainsi prêt pour la finalisation. »
